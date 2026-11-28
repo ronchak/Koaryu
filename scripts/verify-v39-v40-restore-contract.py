@@ -244,7 +244,7 @@ def main(arguments):
     predecessor("postgres")
     hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
               for p in sorted((root / "supabase/migrations").glob("*.sql"))}
-    require(len(hashes) == 156 and list(hashes)[-23:] == [
+    require(len(hashes) == 157 and list(hashes)[-24:] == [
         "20260908080420_student_membership_preservation_v39.sql", MIGRATION,
         "20260908183744_serialize_billing_payer_balance_v41.sql",
         "20260910084231_independent_program_joining_dates_v42.sql",
@@ -266,6 +266,7 @@ def main(arguments):
         "20261013013243_live_billing_authority_repairs_v58.sql",
         "20261014083106_timezone_names_reference_v59.sql",
         "20261021093000_missed_class_gap_guards_v60.sql",
+        "20261022190000_student_import_identity_guard_v61.sql",
         "20261022233855_flexible_read_mcp.sql"], "Unexpected migration inventory")
     mapping_bytes = PAIR_PATH.read_bytes()
     pairs = json.loads(mapping_bytes)
