@@ -40,7 +40,7 @@ No secrets belong in this settings file. Reviewer account credentials go only in
 
 The website should identify the assistant connection and Koaryu. The support page must work without a login and show the actual support inbox. The privacy policy must cover the connector's actual data practices. Inspect all four pages and the real recording in a browser; a successful HTTP response alone does not establish content or video playback.
 
-This branch prepares `/ai-connections` and `/support` source. They are not live until a separately authorized frontend deployment. The updated connector privacy text also needs deployment. Do not enter these paths as verified URLs while they return 404 or lack the relevant content.
+The public website and support pages are **to be published at activation**; none exists on koaryu.app yet. Their reviewed draft source (`/ai-connections` guide and `/support` page) is kept outside main at tag `archive/chatgpt-public-guide-7b0fd68d` and must be re-checked against the released connector before a separately authorized frontend release. The connector privacy section is likewise held back until activation (see [MCP setup](../../docs/mcp-read-access.md#privacy-policy-section-to-publish-at-activation)). The builder's public-page checks expect the support page heading "Get help with Koaryu." with the support inbox and the privacy heading "AI assistants you connect". Do not enter any of these as verified URLs while they return 404 or lack that content.
 
 ## Build only after activation
 
