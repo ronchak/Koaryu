@@ -9,6 +9,7 @@ import { CalmState, HorizonPage, HorizonPanel, ToneChip } from "@/components/ui/
 import { ModalFrame } from "@/components/ui/modal-frame";
 import { OperationsSurface } from "@/components/operations/operations-surface";
 import { ProgramsSection } from "@/components/settings/programs-section";
+import { AiConnectionsSection } from "@/components/settings/ai-connections";
 import { SettingsIndex } from "@/components/settings/settings-index";
 import { StaffRolesSection } from "@/components/settings/staff-roles-section";
 import styles from "@/components/settings/settings.module.css";
@@ -82,6 +83,7 @@ function AdminSettingsContent() {
     return () => { mountedRef.current = false; };
   }, []);
   const [clearDataError, setClearDataError] = useState("");
+  const [aiConnectionsAvailable, setAiConnectionsAvailable] = useState(false);
   const [confirmAction, setConfirmAction] = useState<StudioDataConfirmAction>(null);
   const savedTimeoutRef = useRef<number | null>(null);
   const name = hasEditedName ? nameDraft : studioName;
@@ -226,6 +228,9 @@ function AdminSettingsContent() {
                   ? `${staffCount} ${staffCount === 1 ? "person" : "people"}`
                   : "Access ownership",
               },
+              ...(aiConnectionsAvailable
+                ? [{ href: "#ai-connections", label: "AI connections", meta: "Read access" }]
+                : []),
               {
                 href: "#data-controls",
                 label: "Data controls",
@@ -289,6 +294,8 @@ function AdminSettingsContent() {
             <div id="staff-roles" data-settings-owner="access-admin">
               <StaffRolesSection />
             </div>
+
+            <AiConnectionsSection onAvailabilityChange={setAiConnectionsAvailable} />
 
             {/* Data section */}
             {canManageStudioData ? (

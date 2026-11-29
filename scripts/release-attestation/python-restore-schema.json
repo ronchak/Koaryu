@@ -975,6 +975,37 @@
       "state": "v61",
       "query": "V61_FUNCTIONS_STATE_SQL",
       "expected": "EXPECTED_V61_FUNCTIONS_STATE"
+    },
+    "readiness-v62": {
+      "kind": "readiness",
+      "state": "v62",
+      "finalAlias": true
+    },
+    "tables-v62": {
+      "kind": "export",
+      "state": "v62",
+      "query": "V62_MCP_TABLE_STATE_SQL",
+      "expected": "EXPECTED_V62_MCP_TABLE_STATE",
+      "restored": "EXPECTED_V62_RESTORED_MCP_TABLE_STATE"
+    },
+    "functions-v62": {
+      "kind": "export",
+      "state": "v62",
+      "query": "V62_MCP_FUNCTION_STATE_SQL",
+      "expected": "EXPECTED_V62_MCP_FUNCTION_STATE"
+    },
+    "catalog-v62": {
+      "kind": "export",
+      "state": "v62",
+      "query": "V62_CATALOG_STATE_SQL",
+      "expected": "EXPECTED_V61_CATALOG_STATE",
+      "restored": "EXPECTED_V61_RESTORED_CATALOG_STATE"
+    },
+    "release-v62": {
+      "kind": "export",
+      "state": "v62",
+      "query": "V62_RELEASE_MANIFEST_SQL",
+      "expected": "EXPECTED_V62_RELEASE_MANIFEST"
     }
   },
   "cases": {
@@ -4590,6 +4621,65 @@
       "upgradeSnapshotCheck": "require_v61_snapshot",
       "passLines": [
         "[restored V61] PASS retained rows, canonical/restored readiness, identity guard, guardian reuse and skipped replay"
+      ]
+    },
+    "v62": {
+      "format": "forward",
+      "base": "83518d260ed2c21d8356f0cb380039789449fdb4",
+      "constraintPairs": "v57-restore-constraint-pairs.json",
+      "docstring": "Prove V61 records survive read-only MCP authorization installation and restored connections retain their access boundary.",
+      "exports": [
+        [
+          "readiness-v61.query",
+          "readiness-v61.expected"
+        ],
+        [
+          "tables-v61.query",
+          "tables-v61.expected",
+          "tables-v61.restored"
+        ],
+        [
+          "readiness-v62.query",
+          "readiness-v62.expected"
+        ],
+        [
+          "tables-v62.query",
+          "tables-v62.expected",
+          "tables-v62.restored"
+        ],
+        [
+          "functions-v62.query",
+          "functions-v62.expected"
+        ],
+        [
+          "catalog-v62.query",
+          "catalog-v62.expected",
+          "catalog-v62.restored"
+        ],
+        [
+          "release-v62.query",
+          "release-v62.expected"
+        ]
+      ],
+      "predecessor": [
+        "readiness-v61",
+        "tables-v61"
+      ],
+      "checks": [
+        "readiness-v62",
+        "tables-v62",
+        "functions-v62",
+        "catalog-v62",
+        "release-v62"
+      ],
+      "absentFunctions": [
+        "public.mcp_access_token_hook(jsonb)",
+        "public.authorize_mcp_connection(uuid,uuid,uuid,text,uuid,text[],text,timestamp with time zone)"
+      ],
+      "semanticManifests": [],
+      "upgradeSnapshotCheck": "require_v62_snapshot",
+      "passLines": [
+        "[restored V62] PASS retained V61 rows, exact readiness and read-only connection continuation"
       ]
     }
   }

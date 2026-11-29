@@ -28,7 +28,11 @@ export function response(automation = effects) {
     attendance: [],
   };
 }
-export async function mountSettings(browser, { preview = false, holdCapability = false } = {}) {
+// aiConnections: "off" (the default hosted state), "on", "error" or "hold" (resolved by f.releaseAi).
+export async function mountSettings(
+  browser,
+  { preview = false, holdCapability = false, aiConnections = "off" } = {},
+) {
   const scripts = [];
   const capture = {
     route: async () => {},
@@ -39,10 +43,11 @@ export async function mountSettings(browser, { preview = false, holdCapability =
   };
   await mountLeadCreateFixture({ newPage: async () => capture }, { preview });
   scripts.push(`f.capabilities=[];f.dataWrites=[];
-const originalGet=f.api.get;f.api.get=async(path,token)=>{if(path==='/demo/capabilities'){const read={token};f.capabilities.push(read);return ${holdCapability ? "new Promise(resolve=>read.resolve=resolve)" : "{enabled:true}"};}return originalGet(path,token);};
+const originalGet=f.api.get;f.api.get=async(path,token)=>{if(path==='/mcp/connections'){f.aiReads=(f.aiReads||0)+1;const mode=${JSON.stringify(aiConnections)};if(mode==='error')throw new Error('AI connections unavailable');const body=mode==='off'?{enabled:false,server_url:null,permissions:{},default_permissions:[],connections:[]}:{enabled:true,server_url:'https://backend.example.invalid/mcp',permissions:{students:'Student roster'},default_permissions:['students'],connections:[]};return mode==='hold'?new Promise(resolve=>{f.releaseAi=()=>resolve(body);}):body;}if(path==='/demo/capabilities'){const read={token};f.capabilities.push(read);return ${holdCapability ? "new Promise(resolve=>read.resolve=resolve)" : "{enabled:true}"};}return originalGet(path,token);};
 f.api.post=(path,body,token,options)=>new Promise((resolve,reject)=>f.dataWrites.push({method:'POST',path,body,token,options,resolve,reject}));
 f.api.delete=(path,token,options)=>new Promise((resolve,reject)=>f.dataWrites.push({method:'DELETE',path,token,options,resolve,reject}));`);
   const stubs = {
+    "next/link": `exports.__esModule=true;exports.default=({children,href,prefetch,...props})=>require('react').createElement('a',{href:typeof href==='string'?href:href.pathname,...props},children);`,
     "next/navigation": `exports.usePathname=()=>'/settings';exports.useSearchParams=()=>new URLSearchParams();const router={push:p=>f.redirects.push(p),replace:p=>f.redirects.push(p)};exports.useRouter=()=>router;`,
     "@/lib/supabase/client": `exports.createClient=()=>f.supabase;`,
     "@/lib/api": `class ApiError extends Error{constructor(message,status,detail){super(message);this.status=status;this.detail=detail;}}exports.ApiError=ApiError;f.ApiError=ApiError;exports.api=f.api;exports.isSubscriptionRequiredError=e=>e?.status===402;exports.isStaffArchivedError=()=>false;`,

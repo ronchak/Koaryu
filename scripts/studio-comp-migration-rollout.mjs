@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import mcpV62Observations from "./release-attestation/mcp-v62-rollout-observations.json" with { type: "json" };
+import { V62_MCP_TABLE_STATE_SQL, EXPECTED_V62_MCP_TABLE_STATE, EXPECTED_V62_RESTORED_MCP_TABLE_STATE, V62_MCP_FUNCTION_STATE_SQL, EXPECTED_V62_MCP_FUNCTION_STATE } from "./release-attestation/mcp-v62.mjs";
+export * from "./release-attestation/mcp-v62.mjs";
 
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -88,6 +91,7 @@ export const ROLLOUT = Object.freeze({
   v58MigrationCount: STATES["v58"].count,
   v59MigrationCount: STATES["v59"].count,
   v60MigrationCount: STATES["v60"].count,
+  v61MigrationCount: STATES["v61"].count,
   finalMigrationCount: STATES[CURRENT_RELEASE].count,
   finalMigrationVersion: STATES[CURRENT_RELEASE].head,
   releasePendingVersions: Object.freeze(STATES[CURRENT_RELEASE].history.filter(version => version > STATES.v7.head)),
@@ -1389,6 +1393,27 @@ export const EXPECTED_V61_RELEASE_MANIFEST = releaseManifest(V61_FUNCTIONS);
 export const V61_RELEASE_MANIFEST_SQL = releaseManifestSql(V61_FUNCTIONS, "v61_release_manifest");
 function v61ProviderFingerprint(catalog, tables) {
   return `v61_catalog=${catalog};v61_tables=${tables};v61_functions=${EXPECTED_V61_AUTOMATION_FUNCTION_STATE};v61_release=${EXPECTED_V61_RELEASE_MANIFEST};v60_compat=${digest("sha256", RELEASE_READINESS.v60.expected)}`;
+}
+
+
+
+// V62 adds only the MCP control table/functions. Its independently observed
+// retained catalog is identical to V61; complete table/function pins bind the
+// additions and the changed compatibility bridge.
+const V62_TABLE_PROFILES = Object.freeze([
+  { name: "postgres-canonical", catalog: EXPECTED_V61_CATALOG_STATE, tables: EXPECTED_V62_MCP_TABLE_STATE },
+  { name: "postgres-restored", catalog: EXPECTED_V61_RESTORED_CATALOG_STATE, tables: EXPECTED_V62_RESTORED_MCP_TABLE_STATE },
+  { name: "supabase-canonical", catalog: EXPECTED_V61_CATALOG_STATE, tables: preflightSchema.checks.mcp_tables_v62.platformExpected },
+  { name: "supabase-restored", catalog: EXPECTED_V61_RESTORED_CATALOG_STATE, tables: preflightSchema.checks.mcp_tables_v62.platformRestoredExpected },
+].map(profile => Object.freeze(profile)));
+const V62_FUNCTIONS = Object.freeze([
+  ...V61_FUNCTIONS.map(row => mcpV62Observations.guards.find(guard => guard[0] === row[0]) ?? row),
+  mcpV62Observations.guards.find(row => row[0] === "public.koaryu_release_schema_preflight_v43()"),
+]);
+export const EXPECTED_V62_RELEASE_MANIFEST = releaseManifest(V62_FUNCTIONS);
+export const V62_RELEASE_MANIFEST_SQL = releaseManifestSql(V62_FUNCTIONS, "v62_release_manifest");
+function v62ProviderFingerprint(catalog, tables) {
+  return `v62_catalog=${catalog};v62_tables=${tables};v62_functions=${EXPECTED_V62_MCP_FUNCTION_STATE};v62_release=${EXPECTED_V62_RELEASE_MANIFEST};v61_compat=${digest("sha256", RELEASE_READINESS.v61.expected)}`;
 }
 
 
@@ -2984,6 +3009,8 @@ export const V61_CATALOG_STATE_SQL = V60_CATALOG_STATE_SQL.replaceAll(
   'import_student_row_atomic(jsonb, uuid, uuid, text, integer, text, text, text, text, uuid[], uuid[], uuid, text, text)',
 );
 
+export const V62_CATALOG_STATE_SQL = V61_CATALOG_STATE_SQL;
+
 // Independent raw facts for the changed rank owner, including all deletion FKs.
 export const V40_RANK_COMMAND_STATE_SQL = `
 WITH runtime_settings AS MATERIALIZED (
@@ -3819,7 +3846,7 @@ export function parseArguments(argv) {
   }
   if (
     result.expectedProviderFingerprint !== null &&
-    !/^(?:functions=3:[0-9a-f]{32}:0;trigger=1:[0-9a-f]{32}:0;catalog=[a-z0-9_=;:|]+;critical_surface=0:[0-9a-f]{64}|v61_catalog=[a-z0-9_=;:|]+;v61_tables=[0-9a-f]{64};v61_functions=[0-9a-f]{64};v61_release=[0-9]+:[0-9a-f]{64}:0;v60_compat=[0-9a-f]{64})$/.test(
+    !/^(?:functions=3:[0-9a-f]{32}:0;trigger=1:[0-9a-f]{32}:0;catalog=[a-z0-9_=;:|]+;critical_surface=0:[0-9a-f]{64}|v62_catalog=[a-z0-9_=;:|]+;v62_tables=[0-9a-f]{64};v62_functions=[0-9a-f]{64};v62_release=[0-9]+:[0-9a-f]{64}:0;v61_compat=[0-9a-f]{64})$/.test(
       result.expectedProviderFingerprint,
     )
   ) {
@@ -3908,7 +3935,7 @@ export function validateApplyAuthorization(config) {
     );
   }
   // Refuse stale or mismatched staging evidence before an irreversible apply.
-  if (!config.expectedProviderFingerprint.startsWith("v61_catalog=")) {
+  if (!config.expectedProviderFingerprint.startsWith("v62_catalog=")) {
     throw new RolloutError("Approved provider fingerprint is not the exact canonical staging evidence shape.");
   }
   approvedProviderFingerprintVariants(config.expectedProviderFingerprint);
@@ -4057,6 +4084,7 @@ const PREDECESSOR_MIGRATION_COUNTS = Object.freeze({
   "v58": ROLLOUT.v58MigrationCount,
   "v59": ROLLOUT.v59MigrationCount,
   "v60": ROLLOUT.v60MigrationCount,
+  "v61": ROLLOUT.v61MigrationCount,
 });
 
 function isAcceptedPredecessor(state) {
@@ -4183,6 +4211,7 @@ export function verifySourceTree(sourceRoot, candidateSha, commandRunner = runCo
   const v58History = historyAt(ROLLOUT.v58MigrationCount);
   const v59History = historyAt(ROLLOUT.v59MigrationCount);
   const v60History = historyAt(ROLLOUT.v60MigrationCount);
+  const v61History = historyAt(ROLLOUT.v61MigrationCount);
   if (preHistory !== ROLLOUT.preHistory) {
     throw new RolloutError(
       `Candidate's first ${ROLLOUT.baselineMigrationCount} migration names do not match the production baseline.`,
@@ -4272,6 +4301,7 @@ export function verifySourceTree(sourceRoot, candidateSha, commandRunner = runCo
     v58History,
     v59History,
     v60History,
+    v61History,
     preTargetHistory: targetAt(ROLLOUT.baselineMigrationCount),
     postTargetHistory: targetAt(filenames.length),
     intermediateTargetHistory: targetAt(ROLLOUT.intermediateMigrationCount),
@@ -4324,6 +4354,7 @@ export function verifySourceTree(sourceRoot, candidateSha, commandRunner = runCo
     v58TargetHistory: targetAt(ROLLOUT.v58MigrationCount),
     v59TargetHistory: targetAt(ROLLOUT.v59MigrationCount),
     v60TargetHistory: targetAt(ROLLOUT.v60MigrationCount),
+    v61TargetHistory: targetAt(ROLLOUT.v61MigrationCount),
     pendingMigrations,
     integrationComplete:
       filenames.length === ROLLOUT.finalMigrationCount &&
@@ -4356,12 +4387,12 @@ export function packetForAcceptedState(packet, state) {
 }
 
 const ONE_MIGRATION_PREDECESSORS = Object.freeze([
-  "v38", "v39", "v40", "v41", "v42", "v43", "v44", "v45", "v46", "v47", "v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56", "v57", "v58", "v59", "v60",
+  "v38", "v39", "v40", "v41", "v42", "v43", "v44", "v45", "v46", "v47", "v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56", "v57", "v58", "v59", "v60", "v61",
 ]);
 
 export function oneMigrationPacket(packet, state) {
   if (!ONE_MIGRATION_PREDECESSORS.includes(state)) {
-    throw new RolloutError("--one-migration supports only the declared V38 through V61 chain.");
+    throw new RolloutError("--one-migration supports only the declared V38 through V62 chain.");
   }
   const successorReleaseState = Object.values(RELEASE_STATES).find(
     candidate => candidate.predecessor === state,
@@ -4534,9 +4565,29 @@ export function classifyStateSnapshot(snapshot, packet, expectedProviderFingerpr
   }
   if (history === packet.postHistory) {
     if (!packet.integrationComplete || targetHistory !== packet.postTargetHistory || objectCounts !== "3:1") {
-      throw new RolloutError("V61 requires the exact candidate history and installed studio-comp objects.");
+      throw new RolloutError("V62 requires the exact candidate history and installed studio-comp objects.");
     }
     validateOperationalReadiness(operationalReadiness);
+    if (![EXPECTED_V61_CATALOG_STATE, EXPECTED_V61_RESTORED_CATALOG_STATE].includes(catalogState)
+        || snapshot.v62ReleaseManifest !== EXPECTED_V62_RELEASE_MANIFEST
+        || snapshot.v62McpFunctionState !== EXPECTED_V62_MCP_FUNCTION_STATE
+        || snapshot.v61CompatibilityReadiness !== RELEASE_READINESS.v61.expected
+        || !V62_TABLE_PROFILES.some(profile => profile.catalog === catalogState
+          && profile.tables === snapshot.v62McpTableState)) {
+      throw new RolloutError("V62 complete catalog, definitions, security, ACLs or V61 compatibility differ.");
+    }
+    validateTimezoneNameParity(snapshot.timezoneNameParity);
+    const providerFingerprint = v62ProviderFingerprint(catalogState, snapshot.v62McpTableState);
+    if (expectedProviderFingerprint && !approvedProviderFingerprintVariants(expectedProviderFingerprint).includes(providerFingerprint)) {
+      throw new RolloutError("V62 provider fingerprint differs from approved exact evidence.");
+    }
+    return { state: "post", providerFingerprint };
+  }
+  if (history === packet.v61History) {
+    if (targetHistory !== packet.v61TargetHistory || objectCounts !== "3:1") {
+      throw new RolloutError("V61 requires the exact candidate history and installed studio-comp objects.");
+    }
+    if (operationalReadiness !== RELEASE_READINESS.v61.expected) throw new RolloutError("V61 predecessor readiness differs.");
     if (![EXPECTED_V61_CATALOG_STATE, EXPECTED_V61_RESTORED_CATALOG_STATE].includes(catalogState)
         || snapshot.v61ReleaseManifest !== EXPECTED_V61_RELEASE_MANIFEST
         || snapshot.v61AutomationFunctionState !== EXPECTED_V61_AUTOMATION_FUNCTION_STATE
@@ -4546,11 +4597,7 @@ export function classifyStateSnapshot(snapshot, packet, expectedProviderFingerpr
       throw new RolloutError("V61 complete catalog, definitions, security, ACLs or V60 compatibility differ.");
     }
     validateTimezoneNameParity(snapshot.timezoneNameParity);
-    const providerFingerprint = v61ProviderFingerprint(catalogState, snapshot.v61AutomationTableState);
-    if (expectedProviderFingerprint && !approvedProviderFingerprintVariants(expectedProviderFingerprint).includes(providerFingerprint)) {
-      throw new RolloutError("V61 provider fingerprint differs from approved exact evidence.");
-    }
-    return { state: "post", providerFingerprint };
+    return { state: "v61", providerFingerprint: null };
   }
   if (history === packet.v60History) {
     if (targetHistory !== packet.v60TargetHistory || objectCounts !== "3:1") {
@@ -5400,6 +5447,12 @@ export function validateV27CatalogState(catalogState) {
 }
 
 export function approvedProviderFingerprintVariants(stagingFingerprint) {
+  if (typeof stagingFingerprint === "string" && stagingFingerprint.startsWith("v62_catalog=")) {
+    const canonical = V62_TABLE_PROFILES.filter(profile => profile.catalog === EXPECTED_V61_CATALOG_STATE)
+      .map(profile => v62ProviderFingerprint(profile.catalog, profile.tables));
+    if (!canonical.includes(stagingFingerprint)) throw new RolloutError("Approved provider fingerprint is not the exact canonical staging evidence shape.");
+    return V62_TABLE_PROFILES.map(profile => v62ProviderFingerprint(profile.catalog, profile.tables));
+  }
   if (typeof stagingFingerprint === "string" && stagingFingerprint.startsWith("v61_catalog=")) {
     const canonical = V61_TABLE_PROFILES.filter(profile => profile.catalog === EXPECTED_V61_CATALOG_STATE)
       .map(profile => v61ProviderFingerprint(profile.catalog, profile.tables));
@@ -5749,8 +5802,17 @@ export function readRemoteState(
       writerReturnContractState: null,
     };
     if (snapshot.history === packet.postHistory && snapshot.objectCounts === "3:1") {
-      snapshot.catalogState = query(sourceRoot, V61_CATALOG_STATE_SQL, "catalog_state", env);
+      snapshot.catalogState = query(sourceRoot, V62_CATALOG_STATE_SQL, "catalog_state", env);
       snapshot.operationalReadiness = query(sourceRoot, FINAL_OPERATIONAL_READINESS_SQL, "operational_readiness", env);
+      snapshot.v62ReleaseManifest = query(sourceRoot, V62_RELEASE_MANIFEST_SQL, "v62_release_manifest", env);
+      snapshot.v62McpTableState = query(sourceRoot, V62_MCP_TABLE_STATE_SQL, "mcp_table_state", env);
+      snapshot.v62McpFunctionState = query(sourceRoot, V62_MCP_FUNCTION_STATE_SQL, "mcp_function_state", env);
+      snapshot.v61CompatibilityReadiness = query(sourceRoot, RELEASE_READINESS.v61.query.replace("as operational_readiness", "as v61_compatibility_readiness"), "v61_compatibility_readiness", env);
+      snapshot.timezoneNameParity = query(sourceRoot, TIMEZONE_NAMES_PARITY_SQL, "timezone_names_parity", env);
+    }
+    if (snapshot.history === packet.v61History && snapshot.objectCounts === "3:1") {
+      snapshot.catalogState = query(sourceRoot, V61_CATALOG_STATE_SQL, "catalog_state", env);
+      snapshot.operationalReadiness = query(sourceRoot, RELEASE_READINESS.v61.query, "operational_readiness", env);
       snapshot.v61ReleaseManifest = query(sourceRoot, V61_RELEASE_MANIFEST_SQL, "v61_release_manifest", env);
       snapshot.v61AutomationTableState = query(sourceRoot, V61_AUTOMATION_TABLE_STATE_SQL, "automation_table_state", env);
       snapshot.v61AutomationFunctionState = query(sourceRoot, V61_AUTOMATION_FUNCTION_STATE_SQL, "automation_function_state", env);

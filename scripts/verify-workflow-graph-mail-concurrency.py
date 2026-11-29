@@ -11,7 +11,7 @@ from pathlib import Path
 from uuid import uuid4
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from local_postgres_verification import LocalPostgres, require, install_final_v57, install_final_v61
+from local_postgres_verification import LocalPostgres, require, install_final_v57, install_final_v62
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '35561d6b8f851ea0309723637e0996a064ba4c82'
 BASE_HASH = 'cab98ab987acf0c24a383be94f3e0499c6d891b922d7fd1de217e788c2a339b5'
@@ -56,7 +56,7 @@ def main(args):
         readiness = install_final_v57(local, database, ROOT)
         passed('complete final catalog body security ACL overload and genuine history', readiness=readiness)
         contract=sql(CONTRACT.read_text()); passed('focused SQL contract',output=contract)
-        current_readiness = install_final_v61(local, database, ROOT)
+        current_readiness = install_final_v62(local, database, ROOT)
         passed('complete current V61 guard before application composition', readiness=current_readiness)
         installed = value(INVENTORY)
         # Reuse the accepted comprehensive fixture bytes, with a private proof schema.

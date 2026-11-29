@@ -214,3 +214,17 @@ manifest and exact V60 compatibility. Canonical and logical-restored PostgreSQL
 and Supabase ALL-table-grant profiles are measured separately in
 `v61-rollout-observations.json`; provider approval must name current V61 canonical
 evidence, and post-state acceptance keeps each catalog/table tuple paired.
+
+V62 installs the MCP connection control table and owner-authorized read token hook
+on the released V61 import-identity schema. Preflight V43 inherits V61's import
+checks and replaces the complete table/function inventories and guard check. The
+V42 bridge retains exact V61 readiness. The V61-to-V62 forward restore proof
+preserves all retained rows except the guarded V31 expectation singleton, then
+checks connection ownership, token audience, session binding and revocation on
+canonical and logical-restored databases. Four table profiles are measured
+separately, with retained catalog tuples paired to each profile.
+
+Current application composition uses `install_final_v62`; `install_final_v61`
+remains version-bound. The `current` suite runs the V62 upgrade/restore proof;
+V60-to-V61 now runs only in `history`. Neither release rewrites the applied V60
+or V61 migration.

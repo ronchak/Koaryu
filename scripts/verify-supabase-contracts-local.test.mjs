@@ -18,7 +18,7 @@ const helper = verifier.slice(start, end);
 test("direct CI student/rank race accepts the declared current release and retained predecessors", () => {
   const race = fs.readFileSync(new URL("./verify-student-profile-rank-plan-concurrency.sh", import.meta.url), "utf8");
   const profiles = [...race.matchAll(/(?:IF|ELSIF) history_count=(\d+) AND history_head='(\d+)'\s+AND to_regprocedure\('[^']+'\) IS (?:NOT )?NULL THEN\s+phase:='(v\d+)'; preflight:='([^']+)';/g)];
-  const expected = [...new Set(["v56", "v57", "v58", "v59", "v60", CURRENT_RELEASE])].map(id => {
+  const expected = [...new Set(["v56", "v57", "v58", "v59", "v60", "v61", CURRENT_RELEASE])].map(id => {
     const state = releaseState(id, MIGRATION_VERSIONS);
     return [String(state.count), state.head, id, state.preflight];
   });
@@ -27,7 +27,7 @@ test("direct CI student/rank race accepts the declared current release and retai
   assert.match(race, /readiness\.migration_count IS DISTINCT FROM history_count/);
   assert.match(race, /readiness\.migration_head IS DISTINCT FROM history_head/);
   assert.match(race, /readiness\.security_failures IS DISTINCT FROM ARRAY\[\]::TEXT\[\]/);
-  assert.match(race, /v57\|v58\|v59\|v60\|v61\) expected_delete_error="ERROR:  AUTOMATION_STUDIO_BUSY"/);
+  assert.match(race, /v57\|v58\|v59\|v60\|v61\|v62\) expected_delete_error="ERROR:  AUTOMATION_STUDIO_BUSY"/);
 });
 
 for (const [name, query] of [["unterminated receipt query", V52_LEAD_RECEIPT_STATE_SQL], ["terminated writer query", V52_LEAD_UPDATE_STATE_SQL]]) {
@@ -67,8 +67,8 @@ assert_payment_writer_rejects test "SELECT 1;" "$query" expected required_failur
 
 
 test("V56 keeps all restore steps, exact inventory and the complete readiness/lead probes", () => {
-  assert.match(verifier, /migration_files\[@\].*-ne 156/);
-  assert.match(verifier, /verification_files\[@\].*-ne 77/);
+  assert.match(verifier, /migration_files\[@\].*-ne 157/);
+  assert.match(verifier, /verification_files\[@\].*-ne 78/);
   for (const text of [
     "verify-v53-v54-restore-contract.py", "verify-v54-v55-restore-contract.py", "verify-v55-v56-restore-contract.py",
     "[V56 readiness]", "[V56 release]", "[V56 semantics]",
@@ -228,7 +228,7 @@ printf 'non-history dispatch\\n'
         ["20261013013243", "live_billing_authority_repairs_v58"],
         ["20261014083106", "timezone_names_reference_v59"],
       ];
-      assert.equal(calls.length, 6);
+      assert.equal(calls.length, 8);
       migrations.forEach(([version, name], index) => {
         assert.ok(calls[index].includes(`--file=/candidate/supabase/migrations/${version}_${name}.sql`));
         assert.ok(calls[index].includes(`VALUES('${version}','${name}')`));
@@ -237,9 +237,20 @@ printf 'non-history dispatch\\n'
       assert.ok(calls[4].includes('--file=/candidate/supabase/migrations/20261021093000_missed_class_gap_guards_v60.sql'));
       assert.ok(calls[4].includes("VALUES('20261021093000','missed_class_gap_guards_v60')"));
       assert.equal(calls[5], "python3 /candidate/scripts/verify-v60-v61-restore-contract.py pg_dump pg_restore createdb psql /owned/socket 5432 /owned /candidate");
+      assert.ok(calls[6].includes('--file=/candidate/supabase/migrations/20261022190000_student_import_identity_guard_v61.sql'));
+      assert.equal(calls[7], "python3 /candidate/scripts/verify-v61-v62-restore-contract.py pg_dump pg_restore createdb psql /owned/socket 5432 /owned /candidate");
       assert.ok(!output.includes("non-history dispatch"));
     }
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
   }
+});
+
+test("V62 advances current while V61 restore is retained only in history", () => {
+  assert.match(verifier, /if part_enabled history; then\n  echo "\[V61 upgrade\/restore/);
+  assert.ok(verifier.indexOf('verify-v61-v62-restore-contract.py') > verifier.indexOf('20261022190000_student_import_identity_guard_v61.sql'));
+  assert.ok(verifier.includes('--file="$MIGRATION_DIR/20261022233855_flexible_read_mcp.sql"'));
+  const checkpoint=verifier.slice(verifier.indexOf('v61_readiness='),verifier.indexOf('echo "[V62 upgrade/restore]'));
+  assert.ok(checkpoint.includes('EXPECTED_V61_OPERATIONAL_READINESS'));
+  assert.ok(!checkpoint.includes('FINAL_OPERATIONAL_READINESS_SQL'));
 });
