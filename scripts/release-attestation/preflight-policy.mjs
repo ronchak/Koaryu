@@ -662,11 +662,21 @@ export const render_preflight_security_v60 = () => render_preflight_security_v57
   .replaceAll("koaryu_release_schema_preflight_v38", "koaryu_release_schema_preflight_v41")
   .replaceAll("preflight_security_v57", "preflight_security_v60");
 
-export const render_mcp_functions_v61 = check =>
-  render_automation_functions_v57(check).replace(
-    "p.oid <> pg_catalog.to_regprocedure('public.koaryu_release_schema_preflight_v38()')",
+// V61 retains the complete inventory, including the V41 compatibility bridge.
+export const render_student_import_functions_v61 = check =>
+  render_missed_class_functions_v60(check).replace(
+    "p.oid <> pg_catalog.to_regprocedure('public.koaryu_release_schema_preflight_v41()')",
     "p.oid <> pg_catalog.to_regprocedure('public.koaryu_release_schema_preflight_v42()')"
   );
-export const render_preflight_security_v61 = () => render_preflight_security_v57()
-  .replaceAll("koaryu_release_schema_preflight_v38", "koaryu_release_schema_preflight_v42")
-  .replaceAll("preflight_security_v57", "preflight_security_v61");
+export const render_preflight_security_v61 = () => render_preflight_security_v60()
+  .replaceAll('preflight_v41', 'preflight_v42')
+  .replaceAll('preflight_security_v60', 'preflight_security_v61');
+
+export const render_mcp_functions_v62 = check =>
+  render_automation_functions_v57(check).replace(
+    "p.oid <> pg_catalog.to_regprocedure('public.koaryu_release_schema_preflight_v38()')",
+    "p.oid <> pg_catalog.to_regprocedure('public.koaryu_release_schema_preflight_v43()')"
+  );
+export const render_preflight_security_v62 = () => render_preflight_security_v57()
+  .replaceAll("koaryu_release_schema_preflight_v38", "koaryu_release_schema_preflight_v43")
+  .replaceAll("preflight_security_v57", "preflight_security_v62");

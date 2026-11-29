@@ -96,15 +96,40 @@ The connector has separate bounded authentication and read lanes, independent of
 
 ## Enable on an authorized test environment
 
-These are deployment prerequisites, not actions performed by this branch. Follow [services](services.md), [cutover gates](cutover-gates.md) and the private operator runbook. Use the migration's V60→V61 guarded rollout; never run verification SQL against production.
+These are deployment prerequisites, not actions performed by this branch. Follow [services](services.md), [cutover gates](cutover-gates.md) and the private operator runbook. Use the migration's V61→V62 guarded rollout; never run verification SQL against production.
 
-1. Apply `20261022233855_flexible_read_mcp.sql` through the approved migration process. It adds the connection table and two functions, advances readiness to preflight V42/V61, and preserves the predecessor compatibility check.
+1. Apply `20261022233855_flexible_read_mcp.sql` through the approved migration process. It adds the connection table and two functions, advances readiness to preflight V43/V62, and preserves the predecessor compatibility check.
 2. In that environment's existing Supabase Auth project, enable OAuth Server. Use asymmetric JWT signing. Clients must request exactly `offline_access`, without `openid`, `profile`, `email` or `phone`. Configure its authorization path as `/connect/authorize`, with the environment's existing frontend as Site URL. Register a public PKCE client with exact callback URLs, or enable native dynamic registration for MCP clients that require it. Allow the frontend `/auth/callback` URL with its validated `next` return path in the Auth redirect allowlist. Do not replace existing social identity-provider configuration.
 3. Enable the custom access-token hook `public.mcp_access_token_hook`. If the project already has a custom access-token hook, review and compose its behavior before activation; Supabase exposes one hook of this type. The migration explicitly grants `supabase_auth_admin` public-schema usage and function/table access. The connection table also retains the standard restrictive ambiguous-membership guard, without granting client table or column access. Immediately verify ordinary email, Google and Microsoft sign-in and refresh. If any fails, disable the hook before continuing.
 4. Set backend `MCP_PUBLIC_URL` to the exact canonical HTTPS address ending in `/mcp`, without a trailing slash, query or fragment. Set `MCP_ENABLED=true` only after the schema and hook are ready. Keep the existing backend frontend-origin and Supabase settings. No new secret is required.
 5. Verify `/.well-known/oauth-protected-resource/mcp`, its advertised authorization server, and the native server's OAuth discovery. An unauthenticated MCP request must return 401 with discovery information. A normal Koaryu user token must not read MCP data, and a connector token must not access normal app APIs. Using a disposable test account, verify connector tokens are refused on Supabase Auth's `GET/PUT /auth/v1/user`, `/factors`, `/logout` and `/user/oauth/grants`, including account mutation attempts. Verify the ordinary `/auth/v1/token?grant_type=refresh_token` endpoint refuses the connector refresh token without matching OAuth client authentication, and that `/oauth/token` returns no owner user object or ID token. A read-only connector must not inherit account-management authority. If those checks fail, keep activation disabled and resolve that boundary before offering the connector. Pre-register clients during evaluation; do not enable public dynamic registration until this proof passes.
 6. Connect the MCP client, complete Koaryu login, approve a limited permission selection and run the prompts above against the intended synthetic test studio. Confirm contact/notes refusal, studio isolation, expiry, refresh, disconnect, and reconnect with changed permissions. Verify that an old session remains refused after reconnect. Capture the hook's authentication-method value for a real refresh and confirm it cannot enter the fresh authorization-code branch. Exercise an expired connection, native auto-approval, refused refresh, and the client's re-authentication prompt. For an expired connection, choose Renew access in Koaryu settings and explicitly select a duration. If you want a fresh sign-in or native consent skips a needed screen, Disconnect in Koaryu first, then start a new connection.
 7. Keep hosted activation disabled until a real native OAuth authorization-code exchange and refresh have passed on the intended environment. Local verification has exercised a real disposable native Auth authorization-code exchange and refresh with the actual backend and PostgREST, including the official MCP OAuth client. This does not claim an exchange has run against the intended hosted Auth version.
+8. Before setting `MCP_ENABLED=true` on production, publish the Privacy Policy section below in the same release, with a new `effective` date and a revision entry in `frontend/src/lib/legal-documents.ts` dated the day it is published.
+
+While the backend reports `enabled: false` (the default, and every hosted environment today), the product shows nothing new: Settings has no AI connections section or index entry, demo mode hides it too, a failed availability check hides it, and `/help/ai-connections` is linked from nowhere and shows a plain "Page not available" page on a direct visit. `/connect/authorize` is unlinked; without the Supabase OAuth Server enabled nothing sends anyone there, and its backend calls return 404 when the connector is off.
+
+### Privacy Policy section to publish at activation
+
+Held back from the published policy until the connector is activated. Add it to `frontend/src/app/(legal)/privacy/page.tsx` in the sharing section, directly before "Other situations", then set a new `effective` date and add a revision entry (for example, "Added optional AI connections, owner-selected data sharing, connection metadata and the limits of disconnection.").
+
+```tsx
+<h3>AI assistants you connect</h3>
+<p>
+  Where AI connections are enabled, a studio admin can authorize an assistant to read
+  selected categories of studio information. Koaryu sends permitted information when the
+  assistant requests it. The AI service you choose processes that information under its own
+  terms, privacy policy and account settings. Consider the sensitivity of student, family,
+  financial and free-text information before sharing it.
+</p>
+<p>
+  You can disconnect an assistant in Settings to stop future access. This cannot remove
+  information the assistant has already received. Koaryu stores the connection identity,
+  permissions, expiry and latest access metadata. It does not store returned customer
+  records in a separate connector activity log. AI connections cannot change studio records
+  or send messages.
+</p>
+```
 
 The native behavior was inspected in [Supabase Auth source c3348e8](https://github.com/supabase/auth/tree/c3348e8f1cb31454e9783e4eb9eab1e71ad9652f). Its Auth middleware loads subjects as user UUIDs, while its custom-hook schema permits a string subject. Its OAuth refresh path uses `token_refresh` and binds refreshes to the OAuth client. These source checks explain the connection-principal design; they do not replace smoke tests against the deployed Auth version.
 
@@ -149,4 +174,4 @@ The browser test expects a loopback frontend built with `NEXT_PUBLIC_SUPABASE_UR
 
 The Supabase CLI runs the MCP SQL contract as its disposable local bootstrap administrator so the contract can switch to the actual Auth role; it adds no role memberships or production grants. Other local contracts keep their existing runner role.
 
-Database verification uses `supabase/verification/mcp_read_connections_contract.sql` in the disposable local verifier, plus `scripts/verify-v60-v61-restore-contract.py` for the populated upgrade/restore continuation. Follow the database verification policy before choosing a local suite. Normal generation checks are `npm run check:api-types`, `npm run check:release-attestation`, `npm run check:release-workflow` and `npm run check:env-examples`.
+Database verification uses `supabase/verification/mcp_read_connections_contract.sql` in the disposable local verifier, plus `scripts/verify-v61-v62-restore-contract.py` for the populated upgrade/restore continuation. Follow the database verification policy before choosing a local suite. Normal generation checks are `npm run check:api-types`, `npm run check:release-attestation`, `npm run check:release-workflow` and `npm run check:env-examples`.

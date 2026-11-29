@@ -1,8 +1,9 @@
-import { RELEASE_READINESS } from "./release-attestation/generated-readiness.mjs";
-import { EXPECTED_V60_AUTOMATION_TABLE_STATE, EXPECTED_V60_AUTOMATION_FUNCTION_STATE, EXPECTED_V60_RELEASE_MANIFEST, V60_RELEASE_MANIFEST_SQL } from "./studio-comp-migration-rollout.mjs";
-import { EXPECTED_V60_CATALOG_STATE, EXPECTED_V60_RESTORED_CATALOG_STATE, EXPECTED_V61_MCP_TABLE_STATE, EXPECTED_V61_RESTORED_MCP_TABLE_STATE, EXPECTED_V61_PLATFORM_MCP_TABLE_STATE, EXPECTED_V61_RESTORED_PLATFORM_MCP_TABLE_STATE, EXPECTED_V61_MCP_FUNCTION_STATE, EXPECTED_V61_RELEASE_MANIFEST, V61_RELEASE_MANIFEST_SQL, V61_MCP_TABLE_STATE_SQL, V61_MCP_FUNCTION_STATE_SQL, EXPECTED_V59_OPERATIONAL_READINESS } from "./studio-comp-migration-rollout.mjs";
+import { V62_RELEASE_MANIFEST_SQL, V62_MCP_TABLE_STATE_SQL, EXPECTED_V62_MCP_TABLE_STATE, EXPECTED_V62_RESTORED_MCP_TABLE_STATE, EXPECTED_V62_PLATFORM_MCP_TABLE_STATE, EXPECTED_V62_RESTORED_PLATFORM_MCP_TABLE_STATE, V62_MCP_FUNCTION_STATE_SQL, EXPECTED_V62_MCP_FUNCTION_STATE, EXPECTED_V62_RELEASE_MANIFEST, EXPECTED_V61_OPERATIONAL_READINESS } from "./studio-comp-migration-rollout.mjs";
+import { EXPECTED_V61_CATALOG_STATE, EXPECTED_V61_RESTORED_CATALOG_STATE, EXPECTED_V61_AUTOMATION_TABLE_STATE, EXPECTED_V61_RESTORED_AUTOMATION_TABLE_STATE, EXPECTED_V61_PLATFORM_AUTOMATION_TABLE_STATE, EXPECTED_V61_RESTORED_PLATFORM_AUTOMATION_TABLE_STATE, EXPECTED_V61_AUTOMATION_FUNCTION_STATE, EXPECTED_V61_RELEASE_MANIFEST, V61_RELEASE_MANIFEST_SQL, V61_AUTOMATION_TABLE_STATE_SQL, V61_AUTOMATION_FUNCTION_STATE_SQL, EXPECTED_V60_OPERATIONAL_READINESS } from "./studio-comp-migration-rollout.mjs";
+import { EXPECTED_V60_CATALOG_STATE, EXPECTED_V60_RESTORED_CATALOG_STATE, EXPECTED_V60_AUTOMATION_TABLE_STATE, EXPECTED_V60_RESTORED_AUTOMATION_TABLE_STATE, EXPECTED_V60_PLATFORM_AUTOMATION_TABLE_STATE, EXPECTED_V60_RESTORED_PLATFORM_AUTOMATION_TABLE_STATE, EXPECTED_V60_AUTOMATION_FUNCTION_STATE, EXPECTED_V60_RELEASE_MANIFEST, V60_RELEASE_MANIFEST_SQL, V60_AUTOMATION_TABLE_STATE_SQL, V60_AUTOMATION_FUNCTION_STATE_SQL, EXPECTED_V59_OPERATIONAL_READINESS } from "./studio-comp-migration-rollout.mjs";
 import { EXPECTED_V59_CATALOG_STATE, EXPECTED_V59_RESTORED_CATALOG_STATE, EXPECTED_V59_AUTOMATION_TABLE_STATE, EXPECTED_V59_RESTORED_AUTOMATION_TABLE_STATE, EXPECTED_V59_PLATFORM_AUTOMATION_TABLE_STATE, EXPECTED_V59_RESTORED_PLATFORM_AUTOMATION_TABLE_STATE, EXPECTED_V59_AUTOMATION_FUNCTION_STATE, EXPECTED_V59_RELEASE_MANIFEST, V59_RELEASE_MANIFEST_SQL, V59_AUTOMATION_TABLE_STATE_SQL, V59_AUTOMATION_FUNCTION_STATE_SQL, EXPECTED_V58_OPERATIONAL_READINESS } from "./studio-comp-migration-rollout.mjs";
 import { TIMEZONE_NAMES_PARITY_SQL, EXPECTED_TIMEZONE_NAMES_PARITY, validateTimezoneNameParity } from "./release-attestation/timezone-names.mjs";
+import { V61_OPERATIONAL_READINESS_SQL, V59_OPERATIONAL_READINESS_SQL } from "./release-attestation/generated-readiness.mjs";
 import { createHash } from "node:crypto";
 import { EXPECTED_V57_OPERATIONAL_READINESS, V57_RELEASE_MANIFEST_SQL, EXPECTED_V57_RELEASE_MANIFEST, EXPECTED_V57_CATALOG_STATE, EXPECTED_V57_RESTORED_CATALOG_STATE, EXPECTED_V57_AUTOMATION_TABLE_STATE, EXPECTED_V57_RESTORED_AUTOMATION_TABLE_STATE, EXPECTED_V57_AUTOMATION_FUNCTION_STATE, V58_RELEASE_MANIFEST_SQL, EXPECTED_V58_RELEASE_MANIFEST, V58_AUTOMATION_TABLE_STATE_SQL, V58_AUTOMATION_FUNCTION_STATE_SQL, EXPECTED_V58_CATALOG_STATE, EXPECTED_V58_RESTORED_CATALOG_STATE, EXPECTED_V58_AUTOMATION_TABLE_STATE, EXPECTED_V58_RESTORED_AUTOMATION_TABLE_STATE, EXPECTED_V58_PLATFORM_AUTOMATION_TABLE_STATE, EXPECTED_V58_RESTORED_PLATFORM_AUTOMATION_TABLE_STATE, EXPECTED_V58_AUTOMATION_FUNCTION_STATE, EXPECTED_V56_OPERATIONAL_READINESS } from "./studio-comp-migration-rollout.mjs";
 import { V56_RELEASE_MANIFEST_SQL, EXPECTED_V56_V55_COMPATIBILITY_SHA256, EXPECTED_V55_OPERATIONAL_READINESS, EXPECTED_V56_CATALOG_STATE, EXPECTED_V56_RESTORED_CATALOG_STATE, EXPECTED_V56_CRITICAL_SURFACE_MANIFEST, EXPECTED_V56_OPERATIONAL_MANIFEST_V10, EXPECTED_V56_OPERATIONAL_MANIFEST_V11, EXPECTED_V56_V30_REPLAY_REPAIRS_MANIFEST, EXPECTED_V56_V30_OPERATIONAL_CONTRACT, EXPECTED_V56_EXPECTATION_STATE, EXPECTED_V56_RESOURCE_OWNERSHIP_MANIFEST, EXPECTED_V56_OPERATIONAL_CONTRACT, EXPECTED_V56_OPERATIONAL_MANIFEST_V12, EXPECTED_V56_RELEASE_MANIFEST, EXPECTED_V56_AUTOMATION_TABLE_STATE, EXPECTED_V56_AUTOMATION_FUNCTION_STATE } from "./studio-comp-migration-rollout.mjs";
@@ -491,7 +492,9 @@ const expectedMigrationFiles = [
   "20261004220435_missed_class_automation_v56.sql",
   "20261005105341_automation_workflow_graph_v57.sql",
   "20261013013243_live_billing_authority_repairs_v58.sql", "20261014083106_timezone_names_reference_v59.sql",
-  "20261021093000_missed_class_gap_guards_v60.sql", "20261022233855_flexible_read_mcp.sql"
+  "20261021093000_missed_class_gap_guards_v60.sql",
+  "20261022190000_student_import_identity_guard_v61.sql",
+  "20261022233855_flexible_read_mcp.sql"
 ];
 const migrationBoundaries = new Map([
   ["pre", "20260814043325_default_program_memberships_to_starting_belt.sql"],
@@ -550,7 +553,7 @@ function expectedRemaining(state) {
   return expectedMigrationFiles.slice(first);
 }
 
-const validCatalogState = EXPECTED_V60_CATALOG_STATE;
+const validCatalogState = EXPECTED_V61_CATALOG_STATE;
 // Measured from an actual logical restore upgraded from V47, retained here so a
 // runtime constant cannot silently move both accepted catalog fixtures together.
 const expectedV49RestoredCatalogState =
@@ -592,10 +595,10 @@ const validV56RestoredFingerprint = validV56Fingerprint.replace(
   `catalog=${EXPECTED_V56_CATALOG_STATE}`,
   `catalog=${EXPECTED_V56_RESTORED_CATALOG_STATE}`,
 );
-const validFingerprint = `v61_catalog=${EXPECTED_V60_CATALOG_STATE};v61_tables=${EXPECTED_V61_MCP_TABLE_STATE};v61_functions=${EXPECTED_V61_MCP_FUNCTION_STATE};v61_release=${EXPECTED_V61_RELEASE_MANIFEST};v60_compat=${createHash("sha256").update(RELEASE_READINESS.v60.expected).digest("hex")}`;
-const validRestoredFingerprint = validFingerprint.replace(EXPECTED_V60_CATALOG_STATE,EXPECTED_V60_RESTORED_CATALOG_STATE).replace(EXPECTED_V61_MCP_TABLE_STATE,EXPECTED_V61_RESTORED_MCP_TABLE_STATE);
-const validPlatformFingerprint = validFingerprint.replace(EXPECTED_V61_MCP_TABLE_STATE,EXPECTED_V61_PLATFORM_MCP_TABLE_STATE);
-const validRestoredPlatformFingerprint = validRestoredFingerprint.replace(EXPECTED_V61_RESTORED_MCP_TABLE_STATE,EXPECTED_V61_RESTORED_PLATFORM_MCP_TABLE_STATE);
+const validFingerprint = `v62_catalog=${EXPECTED_V61_CATALOG_STATE};v62_tables=${EXPECTED_V62_MCP_TABLE_STATE};v62_functions=${EXPECTED_V62_MCP_FUNCTION_STATE};v62_release=${EXPECTED_V62_RELEASE_MANIFEST};v61_compat=${createHash("sha256").update(EXPECTED_V61_OPERATIONAL_READINESS).digest("hex")}`;
+const validRestoredFingerprint = validFingerprint.replace(EXPECTED_V61_CATALOG_STATE,EXPECTED_V61_RESTORED_CATALOG_STATE).replace(EXPECTED_V62_MCP_TABLE_STATE,EXPECTED_V62_RESTORED_MCP_TABLE_STATE);
+const validPlatformFingerprint = validFingerprint.replace(EXPECTED_V62_MCP_TABLE_STATE,EXPECTED_V62_PLATFORM_MCP_TABLE_STATE);
+const validRestoredPlatformFingerprint = validRestoredFingerprint.replace(EXPECTED_V62_RESTORED_MCP_TABLE_STATE,EXPECTED_V62_RESTORED_PLATFORM_MCP_TABLE_STATE);
 
 function historyColumn(column_name, data_type, udt_name, overrides = {}) {
   return {
@@ -659,7 +662,7 @@ function preSnapshot(overrides = {}) {
 }
 
 function snapshotQueryValues(snapshot) {
-  const headers = { v61McpTableState: "mcp_table_state", v61McpFunctionState: "mcp_function_state", v60AutomationTableState: "automation_table_state", v60AutomationFunctionState: "automation_function_state", v59AutomationTableState: "automation_table_state", v59AutomationFunctionState: "automation_function_state", timezoneNameParity: "timezone_names_parity", v57AutomationTableState: "automation_table_state", v57AutomationFunctionState: "automation_function_state", v58AutomationTableState: "automation_table_state", v58AutomationFunctionState: "automation_function_state", v56AutomationTableState: "automation_table_state", v56AutomationFunctionState: "automation_function_state", history: "history_state", v40RankCommandState: "rank_command_state", v41PayerBalanceState: "payer_balance_state", v43ExternalPaymentState: "external_payment_state", v44LocalPlanState: "local_plan_state", v44ClearState: "clear_state", v48ActivationState: "activation_state", v49SubscriptionTermsState: "subscription_terms_state", v50CollectionFactsState: "collection_facts_state", v50PayerReadState: "payer_read_state", v50LandingState: "landing_state", v50InvoiceFactsState: "invoice_facts_state", v50AttentionState: "attention_state", v51CloseoutState: "closeout_state", v52LeadUpdateState: "lead_update_state", v52LeadFollowUpState: "lead_follow_up_state", v52LeadReceiptState: "lead_receipt_state", v53DashboardDefinitionState: "dashboard_definition_state", v55StudentProfileState: "student_profile_state", v54StudentProfileState: "student_profile_state", v55LeadConversionState: "lead_conversion_state", v55LeadFollowUpState: "lead_follow_up_state" };
+  const headers = { v61AutomationTableState:"automation_table_state",v61AutomationFunctionState:"automation_function_state", v61CompatibilityReadiness: "v61_compatibility_readiness", v62McpTableState: "mcp_table_state", v62McpFunctionState: "mcp_function_state", v60AutomationTableState: "automation_table_state", v60AutomationFunctionState: "automation_function_state", v59AutomationTableState: "automation_table_state", v59AutomationFunctionState: "automation_function_state", timezoneNameParity: "timezone_names_parity", v57AutomationTableState: "automation_table_state", v57AutomationFunctionState: "automation_function_state", v58AutomationTableState: "automation_table_state", v58AutomationFunctionState: "automation_function_state", v56AutomationTableState: "automation_table_state", v56AutomationFunctionState: "automation_function_state", history: "history_state", v40RankCommandState: "rank_command_state", v41PayerBalanceState: "payer_balance_state", v43ExternalPaymentState: "external_payment_state", v44LocalPlanState: "local_plan_state", v44ClearState: "clear_state", v48ActivationState: "activation_state", v49SubscriptionTermsState: "subscription_terms_state", v50CollectionFactsState: "collection_facts_state", v50PayerReadState: "payer_read_state", v50LandingState: "landing_state", v50InvoiceFactsState: "invoice_facts_state", v50AttentionState: "attention_state", v51CloseoutState: "closeout_state", v52LeadUpdateState: "lead_update_state", v52LeadFollowUpState: "lead_follow_up_state", v52LeadReceiptState: "lead_receipt_state", v53DashboardDefinitionState: "dashboard_definition_state", v55StudentProfileState: "student_profile_state", v54StudentProfileState: "student_profile_state", v55LeadConversionState: "lead_conversion_state", v55LeadFollowUpState: "lead_follow_up_state" };
   return Object.fromEntries(Object.entries(snapshot).map(([key, value]) => [
     headers[key] ?? key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`),
     key === "historyColumns" ? JSON.stringify(value) : value,
@@ -926,7 +929,7 @@ function v60Snapshot(packet, overrides = {}) {
     historyColumns: minimalHistoryColumns,
     objectCounts: "3:1",
     history: packet.v60History, targetHistory: packet.v60TargetHistory,
-    operationalReadiness: RELEASE_READINESS.v60.expected,
+    operationalReadiness: EXPECTED_V60_OPERATIONAL_READINESS,
     catalogState: EXPECTED_V60_CATALOG_STATE,
     v60ReleaseManifest: EXPECTED_V60_RELEASE_MANIFEST,
     v60AutomationTableState: EXPECTED_V60_AUTOMATION_TABLE_STATE,
@@ -937,18 +940,17 @@ function v60Snapshot(packet, overrides = {}) {
   };
 }
 
-
 function postSnapshot(packet, overrides = {}) {
   return {
     historyColumns: minimalHistoryColumns,
     objectCounts: "3:1",
     history: packet.postHistory, targetHistory: packet.postTargetHistory,
     operationalReadiness: EXPECTED_OPERATIONAL_READINESS,
-    catalogState: EXPECTED_V60_CATALOG_STATE,
-    v61ReleaseManifest: EXPECTED_V61_RELEASE_MANIFEST,
-    v61McpTableState: EXPECTED_V61_MCP_TABLE_STATE,
-    v61McpFunctionState: EXPECTED_V61_MCP_FUNCTION_STATE,
-    v60CompatibilityReadiness: RELEASE_READINESS.v60.expected,
+    catalogState: EXPECTED_V61_CATALOG_STATE,
+    v62ReleaseManifest: EXPECTED_V62_RELEASE_MANIFEST,
+    v62McpTableState: EXPECTED_V62_MCP_TABLE_STATE,
+    v62McpFunctionState: EXPECTED_V62_MCP_FUNCTION_STATE,
+    v61CompatibilityReadiness: EXPECTED_V61_OPERATIONAL_READINESS,
     timezoneNameParity: EXPECTED_TIMEZONE_NAMES_PARITY,
     ...overrides,
   };
@@ -1738,7 +1740,7 @@ describe("studio-comp migration rollout guard", () => {
       "operational_readiness",
       EXPECTED_OPERATIONAL_READINESS,
     );
-    assert.match(quotedReadiness, /^operational_readiness\n"true\|156\|/);
+    assert.match(quotedReadiness, /^operational_readiness\n"true\|157\|/);
     assert.equal(
       parseSingleValueCsv(quotedReadiness, "operational_readiness"),
       EXPECTED_OPERATIONAL_READINESS,
@@ -1775,7 +1777,7 @@ describe("studio-comp migration rollout guard", () => {
     }
   });
 
-  it("derives an exact 100-to-156 packet through V61 and the Payments predecessors", () => {
+  it("derives an exact 100-to-157 packet through V62 and the Payments predecessors", () => {
     const packet = candidatePacket();
     assert.equal(packet.candidateSha, candidateSha);
     assert.equal(ROLLOUT.scheduleV25MigrationCount, 119);
@@ -1793,7 +1795,7 @@ describe("studio-comp migration rollout guard", () => {
       ],
     );
     assert.equal(ROLLOUT.v26MigrationCount, 121);
-    assert.equal(packet.migrationCount, 156);
+    assert.equal(packet.migrationCount, 157);
     assert.match(packet.intermediateHistory, /^101:[0-9a-f]{32}$/);
     assert.match(packet.recoveryHistory, /^102:[0-9a-f]{32}$/);
     assert.match(packet.convergenceHistory, /^103:[0-9a-f]{32}$/);
@@ -2219,7 +2221,7 @@ describe("studio-comp migration rollout guard", () => {
     });
     assert.deepEqual(
       classifyStateSnapshot(
-        postSnapshot(packet, { catalogState: EXPECTED_V60_RESTORED_CATALOG_STATE, v61McpTableState: EXPECTED_V61_RESTORED_MCP_TABLE_STATE }),
+        postSnapshot(packet, { catalogState: EXPECTED_V61_RESTORED_CATALOG_STATE, v62McpTableState: EXPECTED_V62_RESTORED_MCP_TABLE_STATE }),
         packet,
         validFingerprint,
       ),
@@ -2321,13 +2323,13 @@ describe("studio-comp migration rollout guard", () => {
     );
     assert.throws(
       () => classifyStateSnapshot(
-        postSnapshot(packet, { v61McpFunctionState: "0".repeat(64) }),
+        postSnapshot(packet, { v62McpFunctionState: "0".repeat(64) }),
         packet,
       ),
-      /V61 complete catalog/,
+      /V62 complete catalog/,
     );
     assert.throws(
-      () => classifyStateSnapshot(postSnapshot(packet), packet, validFingerprint.replace(EXPECTED_V61_MCP_FUNCTION_STATE,"0".repeat(64))),
+      () => classifyStateSnapshot(postSnapshot(packet), packet, validFingerprint.replace(EXPECTED_V62_MCP_FUNCTION_STATE,"0".repeat(64))),
       /exact canonical staging evidence/,
     );
     assert.throws(
@@ -2337,7 +2339,7 @@ describe("studio-comp migration rollout guard", () => {
         }),
         packet,
       ),
-      /V61 complete catalog/,
+      /V62 complete catalog/,
     );
     assert.throws(
       () => classifyStateSnapshot(
@@ -2346,16 +2348,16 @@ describe("studio-comp migration rollout guard", () => {
         }),
         packet,
       ),
-      /V61 complete catalog/,
+      /V62 complete catalog/,
     );
     assert.throws(
       () => classifyStateSnapshot(
         postSnapshot(packet, {
-          v61McpFunctionState: "0".repeat(64),
+          v62McpFunctionState: "0".repeat(64),
         }),
         packet,
       ),
-      /V61 complete catalog/,
+      /V62 complete catalog/,
     );
     assert.throws(
       () => classifyStateSnapshot(preSnapshot({ history: "85:unexpected" }), packet),
@@ -2688,9 +2690,16 @@ describe("studio-comp migration rollout guard", () => {
     );
     assert.deepEqual(post, { state: "post", providerFingerprint: validFingerprint });
     assert.ok(postSql.includes(FINAL_OPERATIONAL_READINESS_SQL));
-    assert.ok(postSql.includes(V61_RELEASE_MANIFEST_SQL));
-    assert.ok(postSql.includes(V61_MCP_TABLE_STATE_SQL));
-    assert.ok(postSql.includes(V61_MCP_FUNCTION_STATE_SQL));
+    assert.ok(postSql.includes(V62_RELEASE_MANIFEST_SQL));
+    assert.ok(postSql.includes(V62_MCP_TABLE_STATE_SQL));
+    assert.ok(postSql.includes(V62_MCP_FUNCTION_STATE_SQL));
+    // The compatibility read must call the V61 function (preflight v42). After V62,
+    // v40 answers with the V59 row, which can never equal the V61 expectation, so a
+    // correctly applied V62 database would be classified as diverged.
+    const compatibilitySql = postSql[postHeaders.indexOf("v61_compatibility_readiness")];
+    const asCompatibility = sql => sql.replace("as operational_readiness", "as v61_compatibility_readiness");
+    assert.equal(compatibilitySql, asCompatibility(V61_OPERATIONAL_READINESS_SQL));
+    assert.notEqual(compatibilitySql, asCompatibility(V59_OPERATIONAL_READINESS_SQL));
 
     const v37Values = new Map(Object.entries(snapshotQueryValues(v56Snapshot(packet))));
     v37Values.set("catalog_state", EXPECTED_V37_CATALOG_STATE);
@@ -3510,12 +3519,12 @@ describe("studio-comp migration rollout guard", () => {
   });
 
 
-  it("refuses to certify post-state before the exact 156-migration integration", () => {
+  it("refuses to certify post-state before the exact 152-migration integration", () => {
     const packet = { ...candidatePacket(), integrationComplete: false };
     assert.equal(packet.integrationComplete, false);
     assert.throws(
       () => classifyStateSnapshot(postSnapshot(packet), packet),
-      /V61 requires the exact candidate history/,
+      /V62 requires the exact candidate history/,
     );
   });
 
@@ -3545,7 +3554,7 @@ describe("studio-comp migration rollout guard", () => {
       "edbad08cc2cb60c853ac22d4f03b7e031b2254681963b973f7721d1977f225a5");
   });
 
-  it("selects each declared V38 through V61 step with its exact singleton hash", () => {
+  it("selects each declared V38 through V62 step with its exact singleton hash", () => {
     const packet = candidatePacket();
     const transitions = [
       ["v38", "20260908080420_student_membership_preservation_v39.sql", "be36dc10bf498d6003e542eab9cf5b45603415236e311005c69fcfa0541d6131", "v39"],
@@ -3570,7 +3579,8 @@ describe("studio-comp migration rollout guard", () => {
       ["v57", "20261013013243_live_billing_authority_repairs_v58.sql", "a8bec5910057664712432695e00c877cb4e290534c3a7590014bf31692fdf5f8", "v58"],
       ["v58", "20261014083106_timezone_names_reference_v59.sql", "18af040ee03474ba4def5d887fb02d1b330ca77d8c3453545decd1a7c173e878", "v59"],
       ["v59", "20261021093000_missed_class_gap_guards_v60.sql", "0461f5dd7a96d9a7e9f9ea52e0742c7aad9afa5b61ee74eb5f3a9a59f90175c5", "v60"],
-      ["v60", "20261022233855_flexible_read_mcp.sql", "99aa2043e60eedfded448180c1f08d36a7224afa91a3bb7256cbe14ffe0522c8", "post"],
+      ["v60", "20261022190000_student_import_identity_guard_v61.sql", "bc74d7ade88c169ae903017aa69d4e8ad0ed9971ef6fd816f9fe0b09b3540dea", "v61"],
+      ["v61", "20261022233855_flexible_read_mcp.sql", createHash("sha256").update("20261022233855_flexible_read_mcp.sql:" + createHash("sha256").update(fs.readFileSync(path.join(repositoryRoot,"supabase/migrations/20261022233855_flexible_read_mcp.sql"))).digest("hex")).digest("hex"), "post"],
     ];
     for (const [state, filename, manifestSha256, expectedAfterState] of transitions) {
       const selected = oneMigrationPacket(packet, state);
@@ -3580,7 +3590,7 @@ describe("studio-comp migration rollout guard", () => {
       assert.equal(selected.expectedAfterState, expectedAfterState, state);
     }
     for (const state of ["pre", "v37", "post", null]) {
-      assert.throws(() => oneMigrationPacket(packet, state), /declared V38 through V61 chain/);
+      assert.throws(() => oneMigrationPacket(packet, state), /declared V38 through V62 chain/);
     }
   });
 
@@ -4029,8 +4039,8 @@ describe("studio-comp migration rollout guard", () => {
     });
     // Syntactically valid stale or duplicated evidence must fail before apply.
     for (const fingerprint of [
-      validFingerprint.replace(EXPECTED_V61_MCP_FUNCTION_STATE,"0".repeat(64)),
-      validFingerprint.replace(";v61_tables=", ";v59_tables=unexpected;v61_tables="),
+      validFingerprint.replace(EXPECTED_V62_MCP_FUNCTION_STATE,"0".repeat(64)),
+      validFingerprint.replace(";v62_tables=", ";v61_tables=unexpected;v62_tables="),
     ]) assert.throws(() => validateApplyAuthorization({
       ...config, expectedProviderFingerprint: fingerprint,
     }), /exact canonical staging evidence/);
@@ -4083,7 +4093,7 @@ describe("studio-comp migration rollout guard", () => {
       const remainingPacket = testCase.bulkBlocked
         ? packetForAcceptedState(packet, testCase.beforeState)
         : oneMigrationPacket(packet, testCase.beforeState);
-      if (testCase.bulkBlocked) assert.equal(remainingPacket.pendingMigrations.length, 23);
+      if (testCase.bulkBlocked) assert.equal(remainingPacket.pendingMigrations.length, 24);
       else assert.equal(remainingPacket.pendingMigrations.length, 1);
       const plannedVersions = remainingPacket.pendingMigrations.map((filename) => filename.slice(0, 14));
       const sharedEvidence = {
@@ -4288,7 +4298,7 @@ describe("V52 lead command migration cutover with retained predecessors", () => 
   it("keeps exact V55 canonical/restored and selects only V56", () => {
     const packet = candidatePacket();
     assert.equal(ROLLOUT.v55MigrationCount, 150);
-    assert.deepEqual(packetForAcceptedState(packet, "v55").pendingMigrations, ["20261004220435_missed_class_automation_v56.sql", "20261005105341_automation_workflow_graph_v57.sql", "20261013013243_live_billing_authority_repairs_v58.sql", "20261014083106_timezone_names_reference_v59.sql", "20261021093000_missed_class_gap_guards_v60.sql", "20261022233855_flexible_read_mcp.sql"]);
+    assert.deepEqual(packetForAcceptedState(packet, "v55").pendingMigrations, ["20261004220435_missed_class_automation_v56.sql", "20261005105341_automation_workflow_graph_v57.sql", "20261013013243_live_billing_authority_repairs_v58.sql", "20261014083106_timezone_names_reference_v59.sql", "20261021093000_missed_class_gap_guards_v60.sql", "20261022190000_student_import_identity_guard_v61.sql", "20261022233855_flexible_read_mcp.sql"]);
     for (const catalogState of [EXPECTED_V55_CATALOG_STATE, EXPECTED_V55_RESTORED_CATALOG_STATE]) {
       assert.deepEqual(classifyStateSnapshot(v55Snapshot(packet, { catalogState }), packet), { state: "v55", providerFingerprint: null });
     }
@@ -4316,7 +4326,7 @@ describe("V52 lead command migration cutover with retained predecessors", () => 
     const predecessor = v52Snapshot(packet);
     assert.deepEqual(classifyStateSnapshot(predecessor, packet), { state: "v52", providerFingerprint: null });
     assert.deepEqual(packetForAcceptedState(packet, "v52").pendingMigrations,
-      ["20260929152445_dashboard_roster_inactivity_v53.sql", "20260930024404_student_profile_qa_v54.sql", "20260930192626_converted_lead_enrollment_v55.sql", "20261004220435_missed_class_automation_v56.sql", "20261005105341_automation_workflow_graph_v57.sql", "20261013013243_live_billing_authority_repairs_v58.sql", "20261014083106_timezone_names_reference_v59.sql", "20261021093000_missed_class_gap_guards_v60.sql", "20261022233855_flexible_read_mcp.sql"]);
+      ["20260929152445_dashboard_roster_inactivity_v53.sql", "20260930024404_student_profile_qa_v54.sql", "20260930192626_converted_lead_enrollment_v55.sql", "20261004220435_missed_class_automation_v56.sql", "20261005105341_automation_workflow_graph_v57.sql", "20261013013243_live_billing_authority_repairs_v58.sql", "20261014083106_timezone_names_reference_v59.sql", "20261021093000_missed_class_gap_guards_v60.sql", "20261022190000_student_import_identity_guard_v61.sql", "20261022233855_flexible_read_mcp.sql"]);
     for (const change of [
       { v52ReleaseManifest: null },
       { v51CompatibilityReadiness: null },
@@ -4335,7 +4345,7 @@ describe("V52 lead command migration cutover with retained predecessors", () => 
     const packet = candidatePacket();
     assert.deepEqual(classifyStateSnapshot(v53Snapshot(packet), packet), { state: "v53", providerFingerprint: null });
     assert.deepEqual(packetForAcceptedState(packet, "v53").pendingMigrations,
-      ["20260930024404_student_profile_qa_v54.sql", "20260930192626_converted_lead_enrollment_v55.sql", "20261004220435_missed_class_automation_v56.sql", "20261005105341_automation_workflow_graph_v57.sql", "20261013013243_live_billing_authority_repairs_v58.sql", "20261014083106_timezone_names_reference_v59.sql", "20261021093000_missed_class_gap_guards_v60.sql", "20261022233855_flexible_read_mcp.sql"]);
+      ["20260930024404_student_profile_qa_v54.sql", "20260930192626_converted_lead_enrollment_v55.sql", "20261004220435_missed_class_automation_v56.sql", "20261005105341_automation_workflow_graph_v57.sql", "20261013013243_live_billing_authority_repairs_v58.sql", "20261014083106_timezone_names_reference_v59.sql", "20261021093000_missed_class_gap_guards_v60.sql", "20261022190000_student_import_identity_guard_v61.sql", "20261022233855_flexible_read_mcp.sql"]);
     for (const change of [
       { operationalReadiness: EXPECTED_OPERATIONAL_READINESS },
       { v53ReleaseManifest: null },
@@ -4358,7 +4368,7 @@ describe("V52 lead command migration cutover with retained predecessors", () => 
     assert.equal(ROLLOUT.v54MigrationCount, 149);
     assert.deepEqual(classifyStateSnapshot(v54Snapshot(packet), packet), { state: "v54", providerFingerprint: null });
     assert.deepEqual(classifyStateSnapshot(v54Snapshot(packet, { catalogState: EXPECTED_V54_RESTORED_CATALOG_STATE }), packet), { state: "v54", providerFingerprint: null });
-    assert.deepEqual(packetForAcceptedState(packet, "v54").pendingMigrations, ["20260930192626_converted_lead_enrollment_v55.sql", "20261004220435_missed_class_automation_v56.sql", "20261005105341_automation_workflow_graph_v57.sql", "20261013013243_live_billing_authority_repairs_v58.sql", "20261014083106_timezone_names_reference_v59.sql", "20261021093000_missed_class_gap_guards_v60.sql", "20261022233855_flexible_read_mcp.sql"]);
+    assert.deepEqual(packetForAcceptedState(packet, "v54").pendingMigrations, ["20260930192626_converted_lead_enrollment_v55.sql", "20261004220435_missed_class_automation_v56.sql", "20261005105341_automation_workflow_graph_v57.sql", "20261013013243_live_billing_authority_repairs_v58.sql", "20261014083106_timezone_names_reference_v59.sql", "20261021093000_missed_class_gap_guards_v60.sql", "20261022190000_student_import_identity_guard_v61.sql", "20261022233855_flexible_read_mcp.sql"]);
     for (const change of [
       { operationalReadiness: EXPECTED_OPERATIONAL_READINESS },
       { v54StudentProfileState: null },
@@ -4383,23 +4393,23 @@ describe("V52 lead command migration cutover with retained predecessors", () => 
     assert.deepEqual(classifyStateSnapshot(postSnapshot(packet), packet), {state:"post",providerFingerprint:validFingerprint});
     assert.deepEqual(classifyStateSnapshot(v56Snapshot(packet), packet), {state:"v56",providerFingerprint:null});
     assert.deepEqual(approvedProviderFingerprintVariants(validFingerprint), [validFingerprint,validRestoredFingerprint,validPlatformFingerprint,validRestoredPlatformFingerprint]);
-    for (const change of [{v61ReleaseManifest:null},{v61McpTableState:null},{v61McpFunctionState:null},
-                         {v60CompatibilityReadiness:null},{v60CompatibilityReadiness:EXPECTED_OPERATIONAL_READINESS}]) {
+    for (const change of [{v62ReleaseManifest:null},{v62McpTableState:null},{v62McpFunctionState:null},
+                         {v61CompatibilityReadiness:null},{v61CompatibilityReadiness:EXPECTED_OPERATIONAL_READINESS}]) {
       assert.throws(()=>classifyStateSnapshot(postSnapshot(packet,change),packet));
     }
   });
   it("accepts only the four exact V61 table profiles with matching catalog and approval evidence", () => {
     const packet = candidatePacket();
     const profiles = [
-      [EXPECTED_V60_CATALOG_STATE, EXPECTED_V61_MCP_TABLE_STATE, validFingerprint],
-      [EXPECTED_V60_RESTORED_CATALOG_STATE, EXPECTED_V61_RESTORED_MCP_TABLE_STATE, validRestoredFingerprint],
-      [EXPECTED_V60_CATALOG_STATE, EXPECTED_V61_PLATFORM_MCP_TABLE_STATE, validPlatformFingerprint],
-      [EXPECTED_V60_RESTORED_CATALOG_STATE, EXPECTED_V61_RESTORED_PLATFORM_MCP_TABLE_STATE, validRestoredPlatformFingerprint],
+      [EXPECTED_V61_CATALOG_STATE, EXPECTED_V62_MCP_TABLE_STATE, validFingerprint],
+      [EXPECTED_V61_RESTORED_CATALOG_STATE, EXPECTED_V62_RESTORED_MCP_TABLE_STATE, validRestoredFingerprint],
+      [EXPECTED_V61_CATALOG_STATE, EXPECTED_V62_PLATFORM_MCP_TABLE_STATE, validPlatformFingerprint],
+      [EXPECTED_V61_RESTORED_CATALOG_STATE, EXPECTED_V62_RESTORED_PLATFORM_MCP_TABLE_STATE, validRestoredPlatformFingerprint],
     ];
-    for (const [catalogState, v61McpTableState, providerFingerprint] of profiles) {
-      assert.deepEqual(classifyStateSnapshot(postSnapshot(packet, { catalogState, v61McpTableState }), packet, validPlatformFingerprint),
+    for (const [catalogState, v62McpTableState, providerFingerprint] of profiles) {
+      assert.deepEqual(classifyStateSnapshot(postSnapshot(packet, { catalogState, v62McpTableState }), packet, validPlatformFingerprint),
         { state: "post", providerFingerprint });
-      const values = new Map(Object.entries(snapshotQueryValues(postSnapshot(packet, {catalogState, v61McpTableState}))));
+      const values = new Map(Object.entries(snapshotQueryValues(postSnapshot(packet, {catalogState, v62McpTableState}))));
       const queries = [];
       assert.deepEqual(readRemoteState(repositoryRoot, packet, {}, validPlatformFingerprint, (_root, sql, header) => {
         queries.push(sql);
@@ -4408,13 +4418,13 @@ describe("V52 lead command migration cutover with retained predecessors", () => 
       }), {state:"post", providerFingerprint});
       assert.ok(queries.includes(TIMEZONE_NAMES_PARITY_SQL));
       assert.throws(() => classifyStateSnapshot(postSnapshot(packet, {
-        catalogState, v61McpTableState: v61McpTableState.slice(0, -1) + "z",
-      }), packet), /V61 complete catalog/);
+        catalogState, v62McpTableState: v62McpTableState.slice(0, -1) + "z",
+      }), packet), /V62 complete catalog/);
     }
-    for (const [catalogState, v61McpTableState] of [
-      [EXPECTED_V60_CATALOG_STATE, EXPECTED_V61_RESTORED_PLATFORM_MCP_TABLE_STATE],
-      [EXPECTED_V60_RESTORED_CATALOG_STATE, EXPECTED_V61_PLATFORM_MCP_TABLE_STATE],
-    ]) assert.throws(() => classifyStateSnapshot(postSnapshot(packet, { catalogState, v61McpTableState }), packet), /V61 complete catalog/);
+    for (const [catalogState, v62McpTableState] of [
+      [EXPECTED_V61_CATALOG_STATE, EXPECTED_V62_RESTORED_PLATFORM_MCP_TABLE_STATE],
+      [EXPECTED_V61_RESTORED_CATALOG_STATE, EXPECTED_V62_PLATFORM_MCP_TABLE_STATE],
+    ]) assert.throws(() => classifyStateSnapshot(postSnapshot(packet, { catalogState, v62McpTableState }), packet), /V62 complete catalog/);
     assert.deepEqual(approvedProviderFingerprintVariants(validPlatformFingerprint), profiles.map(row => row[2]));
     assert.throws(() => approvedProviderFingerprintVariants(validRestoredPlatformFingerprint), /exact canonical staging evidence/);
   });
@@ -4706,13 +4716,13 @@ it("accepts exact V59 predecessor and selects only the V60 migration", () => {
     assert.throws(() => classifyStateSnapshot(v59Snapshot(packet, { [field]: null }), packet));
   }
 });
-it("rejects mixed V59/V60 final-state evidence", () => {
+it("rejects mixed V60/V61 final-state evidence", () => {
   const packet = candidatePacket();
-  const mixed = { ...v59Snapshot(packet), history: packet.postHistory, targetHistory: packet.postTargetHistory, operationalReadiness: EXPECTED_OPERATIONAL_READINESS };
-  assert.throws(() => classifyStateSnapshot(mixed, packet), /V61 complete catalog/);
+  const mixed = { ...v60Snapshot(packet), history: packet.postHistory, targetHistory: packet.postTargetHistory, operationalReadiness: EXPECTED_OPERATIONAL_READINESS };
+  assert.throws(() => classifyStateSnapshot(mixed, packet), /V62 complete catalog/);
   for (const change of [
-    {v61McpFunctionState: EXPECTED_V59_AUTOMATION_FUNCTION_STATE}, {v61ReleaseManifest: EXPECTED_V59_RELEASE_MANIFEST},
-    {v60CompatibilityReadiness: EXPECTED_OPERATIONAL_READINESS}, {v60CompatibilityReadiness: EXPECTED_V58_OPERATIONAL_READINESS},
+    {v62McpFunctionState: EXPECTED_V60_AUTOMATION_FUNCTION_STATE}, {v62ReleaseManifest: EXPECTED_V60_RELEASE_MANIFEST},
+    {v61CompatibilityReadiness: EXPECTED_OPERATIONAL_READINESS}, {v61CompatibilityReadiness: EXPECTED_V58_OPERATIONAL_READINESS},
   ]) assert.throws(() => classifyStateSnapshot(postSnapshot(packet, change), packet));
 });
 it("accepts timezone name parity and refuses missing or surplus runtime names", () => {
@@ -4764,19 +4774,51 @@ it("inspects exact V58 predecessor observations without querying V59-only object
   }
 });
 
-it("inspects V60 predecessor and selects only V61 with exact safeguards", () => {
+it("accepts exact V60 predecessor and selects only the V61 migration", () => {
   const packet = candidatePacket();
   assert.deepEqual(classifyStateSnapshot(v60Snapshot(packet), packet), {state:"v60",providerFingerprint:null});
-  const next = oneMigrationPacket(packet, "v60");
-  assert.deepEqual(next.pendingMigrations, ["20261022233855_flexible_read_mcp.sql"]);
-  assert.equal(next.expectedAfterState, "post");
-  const values = snapshotQueryValues(v60Snapshot(packet));
-  assert.deepEqual(readRemoteState(repositoryRoot,packet,{},null,(_root,sql,header)=>{
-    assert.notEqual(sql, V61_MCP_TABLE_STATE_SQL);
-    assert.ok(Object.hasOwn(values,header), header); return values[header];
-  }), {state:"v60",providerFingerprint:null});
-  for (const field of ["operationalReadiness","v60ReleaseManifest","v60AutomationTableState","v60AutomationFunctionState","v59CompatibilityReadiness"]) {
+  const next = oneMigrationPacket(packet,"v60");
+  assert.deepEqual(next.pendingMigrations,["20261022190000_student_import_identity_guard_v61.sql"]);
+  assert.equal(next.expectedAfterState,"v61");
+  for (const field of ["operationalReadiness","v60ReleaseManifest","v60AutomationTableState","v60AutomationFunctionState","v59CompatibilityReadiness","timezoneNameParity"]) {
     assert.throws(()=>classifyStateSnapshot(v60Snapshot(packet,{[field]:null}),packet));
   }
-  assert.throws(()=>classifyStateSnapshot({...v60Snapshot(packet),history:packet.postHistory,targetHistory:packet.postTargetHistory,operationalReadiness:EXPECTED_OPERATIONAL_READINESS},packet), /V61 complete catalog/);
+});
+it("inspects exact V60 predecessor observations without querying V61-only objects", () => {
+  const packet=candidatePacket();
+  for (const [catalogState,v60AutomationTableState] of [
+    [EXPECTED_V60_CATALOG_STATE,EXPECTED_V60_AUTOMATION_TABLE_STATE],
+    [EXPECTED_V60_RESTORED_CATALOG_STATE,EXPECTED_V60_RESTORED_AUTOMATION_TABLE_STATE],
+    [EXPECTED_V60_CATALOG_STATE,EXPECTED_V60_PLATFORM_AUTOMATION_TABLE_STATE],
+    [EXPECTED_V60_RESTORED_CATALOG_STATE,EXPECTED_V60_RESTORED_PLATFORM_AUTOMATION_TABLE_STATE],
+  ]) {
+    const values=new Map(Object.entries(snapshotQueryValues(v60Snapshot(packet,{catalogState,v60AutomationTableState}))));
+    const queried=[];
+    assert.deepEqual(readRemoteState(repositoryRoot,packet,{},null,(_root,sql,header)=>{
+      queried.push(sql); assert.ok(values.has(header),`Unexpected V60 observation ${header}`);return values.get(header);
+    }),{state:"v60",providerFingerprint:null});
+    assert.ok(queried.includes(V60_RELEASE_MANIFEST_SQL));
+    assert.ok(!queried.includes(V61_RELEASE_MANIFEST_SQL));
+  }
+});
+
+it("retains exact V61 predecessor evidence and selects only the MCP V62 migration", () => {
+  const packet=candidatePacket();
+  const snapshot={ historyColumns:minimalHistoryColumns,objectCounts:"3:1",
+    history:packet.v61History,targetHistory:packet.v61TargetHistory,
+    operationalReadiness:EXPECTED_V61_OPERATIONAL_READINESS,catalogState:EXPECTED_V61_CATALOG_STATE,
+    v61ReleaseManifest:EXPECTED_V61_RELEASE_MANIFEST,
+    v61AutomationTableState:EXPECTED_V61_AUTOMATION_TABLE_STATE,
+    v61AutomationFunctionState:EXPECTED_V61_AUTOMATION_FUNCTION_STATE,
+    v60CompatibilityReadiness:EXPECTED_V60_OPERATIONAL_READINESS,timezoneNameParity:EXPECTED_TIMEZONE_NAMES_PARITY };
+  assert.deepEqual(classifyStateSnapshot(snapshot,packet),{state:"v61",providerFingerprint:null});
+  const next=oneMigrationPacket(packet,"v61");
+  assert.deepEqual(next.pendingMigrations,["20261022233855_flexible_read_mcp.sql"]);
+  assert.equal(next.expectedAfterState,"post");
+  for(const field of Object.keys(snapshot)) assert.throws(()=>classifyStateSnapshot({...snapshot,[field]:null},packet));
+  const values=snapshotQueryValues(snapshot);
+  assert.deepEqual(readRemoteState(repositoryRoot,packet,{},null,(_root,sql,header)=>{
+    assert.notEqual(sql,V62_MCP_TABLE_STATE_SQL);
+    assert.ok(Object.hasOwn(values,header),header);return values[header];
+  }),{state:"v61",providerFingerprint:null});
 });

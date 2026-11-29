@@ -148,7 +148,7 @@ def main(arguments):
     predecessor("postgres")
     hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
               for p in sorted((root / "supabase/migrations").glob("*.sql"))}
-    require(len(hashes) == 156 and list(hashes)[-17:] == [
+    require(len(hashes) == 157 and list(hashes)[-18:] == [
         "20260910185031_student_import_retry_ownership_v45.sql", MIGRATION,
         "20260914055301_refund_completion_locking_v47.sql",
         "20260920035023_enrollment_activation_execution_v48.sql",
@@ -164,6 +164,7 @@ def main(arguments):
         "20261013013243_live_billing_authority_repairs_v58.sql",
         "20261014083106_timezone_names_reference_v59.sql",
         "20261021093000_missed_class_gap_guards_v60.sql",
+        "20261022190000_student_import_identity_guard_v61.sql",
         "20261022233855_flexible_read_mcp.sql"], "Unexpected migration inventory")
     migration = root / "supabase/migrations" / MIGRATION
     mapping_bytes = PAIR_PATH.read_bytes()
