@@ -249,6 +249,7 @@ printf 'non-history dispatch\\n'
 test("V62 advances current while V61 restore is retained only in history", () => {
   assert.match(verifier, /if part_enabled history; then\n  echo "\[V61 upgrade\/restore/);
   assert.ok(verifier.indexOf('verify-v61-v62-restore-contract.py') > verifier.indexOf('20261022190000_student_import_identity_guard_v61.sql'));
+  assert.ok(verifier.includes('--file="$MIGRATION_DIR/20261022233855_flexible_read_mcp.sql"'));
   const checkpoint=verifier.slice(verifier.indexOf('v61_readiness='),verifier.indexOf('echo "[V62 upgrade/restore]'));
   assert.ok(checkpoint.includes('EXPECTED_V61_OPERATIONAL_READINESS'));
   assert.ok(!checkpoint.includes('FINAL_OPERATIONAL_READINESS_SQL'));
