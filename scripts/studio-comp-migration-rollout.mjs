@@ -5807,7 +5807,7 @@ export function readRemoteState(
       snapshot.v62ReleaseManifest = query(sourceRoot, V62_RELEASE_MANIFEST_SQL, "v62_release_manifest", env);
       snapshot.v62McpTableState = query(sourceRoot, V62_MCP_TABLE_STATE_SQL, "mcp_table_state", env);
       snapshot.v62McpFunctionState = query(sourceRoot, V62_MCP_FUNCTION_STATE_SQL, "mcp_function_state", env);
-      snapshot.v61CompatibilityReadiness = query(sourceRoot, RELEASE_READINESS.v59.query.replace("as operational_readiness", "as v61_compatibility_readiness"), "v61_compatibility_readiness", env);
+      snapshot.v61CompatibilityReadiness = query(sourceRoot, RELEASE_READINESS.v61.query.replace("as operational_readiness", "as v61_compatibility_readiness"), "v61_compatibility_readiness", env);
       snapshot.timezoneNameParity = query(sourceRoot, TIMEZONE_NAMES_PARITY_SQL, "timezone_names_parity", env);
     }
     if (snapshot.history === packet.v61History && snapshot.objectCounts === "3:1") {

@@ -2481,7 +2481,12 @@ run_interruptible "$PSQL" "${psql_args[@]}" --file="$VERIFICATION_DIR/mcp_read_c
 run_interruptible "$PSQL" "${psql_args[@]}" --file="$VERIFICATION_DIR/release_ui_atomic_contract.sql"
 final_readiness="$({ cd "$ROOT_DIR"; node --input-type=module --eval "import { FINAL_OPERATIONAL_READINESS_SQL } from './scripts/studio-comp-migration-rollout.mjs'; process.stdout.write(FINAL_OPERATIONAL_READINESS_SQL);"; } | "$PSQL" "${psql_args[@]}" --tuples-only --no-align)"
 (cd "$ROOT_DIR" && node --input-type=module --eval "import { validateOperationalReadiness } from './scripts/studio-comp-migration-rollout.mjs'; validateOperationalReadiness(process.argv[1]);" "$final_readiness")
-echo "[V62 readiness] PASS exact MCP catalog, native token hook and V61 compatibility"
+# The bridges keep already-deployed applications ready: v42 must answer with the exact V61 row and v40 with the exact V59 row.
+v62_v61_compatibility="$({ cd "$ROOT_DIR"; node --input-type=module --eval "import { V61_OPERATIONAL_READINESS_SQL } from './scripts/release-attestation/generated-readiness.mjs'; process.stdout.write(V61_OPERATIONAL_READINESS_SQL);"; } | "$PSQL" "${psql_args[@]}" --tuples-only --no-align)"
+(cd "$ROOT_DIR" && node --input-type=module --eval "import assert from 'node:assert/strict'; import { EXPECTED_V61_OPERATIONAL_READINESS } from './scripts/release-attestation/generated-readiness.mjs'; assert.equal(process.argv[1], EXPECTED_V61_OPERATIONAL_READINESS);" "$v62_v61_compatibility")
+v62_v59_compatibility="$({ cd "$ROOT_DIR"; node --input-type=module --eval "import { V59_OPERATIONAL_READINESS_SQL } from './scripts/studio-comp-migration-rollout.mjs'; process.stdout.write(V59_OPERATIONAL_READINESS_SQL);"; } | "$PSQL" "${psql_args[@]}" --tuples-only --no-align)"
+(cd "$ROOT_DIR" && node --input-type=module --eval "import assert from 'node:assert/strict'; import { EXPECTED_V59_OPERATIONAL_READINESS } from './scripts/studio-comp-migration-rollout.mjs'; assert.equal(process.argv[1], EXPECTED_V59_OPERATIONAL_READINESS);" "$v62_v59_compatibility")
+echo "[V62 readiness] PASS exact MCP catalog, native token hook, and installed V42/V40 return exact V61/V59 success rows"
 
 echo "[concurrency] RUN billing command ownership and lock ordering"
 run_interruptible python3 "$ROOT_DIR/scripts/verify-billing-command-concurrency.py" "$PSQL" "$SOCKET_DIR" "$PG_PORT"

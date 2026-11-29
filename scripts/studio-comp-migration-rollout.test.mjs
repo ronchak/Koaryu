@@ -2692,6 +2692,13 @@ describe("studio-comp migration rollout guard", () => {
     assert.ok(postSql.includes(V62_RELEASE_MANIFEST_SQL));
     assert.ok(postSql.includes(V62_MCP_TABLE_STATE_SQL));
     assert.ok(postSql.includes(V62_MCP_FUNCTION_STATE_SQL));
+    // The compatibility read must call the V61 function (preflight v42). After V62,
+    // v40 answers with the V59 row, which can never equal the V61 expectation, so a
+    // correctly applied V62 database would be classified as diverged.
+    const compatibilitySql = postSql[postHeaders.indexOf("v61_compatibility_readiness")];
+    assert.match(compatibilitySql, /koaryu_release_schema_preflight_v42\(\)/);
+    assert.doesNotMatch(compatibilitySql, /koaryu_release_schema_preflight_v4[01]\(\)/);
+    assert.match(compatibilitySql, /as v61_compatibility_readiness/);
 
     const v37Values = new Map(Object.entries(snapshotQueryValues(v56Snapshot(packet))));
     v37Values.set("catalog_state", EXPECTED_V37_CATALOG_STATE);
