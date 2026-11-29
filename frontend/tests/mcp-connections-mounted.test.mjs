@@ -16,7 +16,8 @@ function fixtureBundle() {
   const dom = packer.add("react-dom/client");
   const connections = packer.add("@/components/settings/ai-connections");
   const consent = packer.add("@/components/settings/ai-consent");
-  return `(function(){var process={env:{NODE_ENV:'production'}};var modules=[${packer.modules.join(",")}],cache={};function require(id){if(cache[id])return cache[id].exports;var m={exports:{}};cache[id]=m;modules[id](m,m.exports,require);return m.exports;}const React=require(${react});const root=require(${dom}).createRoot(document.getElementById('root'));window.fixture.mount=(view,id)=>{window.fixture.view=view;root.render(React.createElement(view==='consent'?require(${consent}).AiConsent:require(${connections}).AiConnectionsSection,view==='consent'?{authorizationId:id}:{}));};window.fixture.mount(window.fixture.view,window.fixture.requestA);})();`;
+  const gate = packer.add("@/components/settings/ai-connections-gate");
+  return `(function(){var process={env:{NODE_ENV:'production'}};var modules=[${packer.modules.join(",")}],cache={};function require(id){if(cache[id])return cache[id].exports;var m={exports:{}};cache[id]=m;modules[id](m,m.exports,require);return m.exports;}const React=require(${react});const root=require(${dom}).createRoot(document.getElementById('root'));const h=React.createElement;window.fixture.availability=[];window.fixture.mount=(view,id)=>{window.fixture.view=view;root.render(view==='consent'?h(require(${consent}).AiConsent,{authorizationId:id}):view==='gate'?h(require(${gate}).AiConnectionsGate,{fallback:h('p',null,'Page not available')},h('p',null,'Help content')):h(require(${connections}).AiConnectionsSection,{onAvailabilityChange:value=>window.fixture.availability.push(value)}));};window.fixture.mount(window.fixture.view,window.fixture.requestA);})();`;
 }
 const bundle = fixtureBundle();
 
@@ -36,7 +37,7 @@ async function openFixture(browser, options = {}) {
       authListeners: [],
       requestA: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
       requestB: "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
-      context: { token: "token-a", isPreviewMode: false },
+      context: { token: "token-a", isPreviewMode: !!options.preview },
     });
     const labels = {
       students: "Student roster",
@@ -86,6 +87,15 @@ async function openFixture(browser, options = {}) {
       get: async (path, token) => {
         f.requests.push({ method: "GET", path, token });
         if (path === "/mcp/connections") {
+          if (options.server === "error") throw new Error("Could not load AI connections.");
+          if (options.server === "off")
+            return {
+              enabled: false,
+              server_url: null,
+              connections: [],
+              permissions: {},
+              default_permissions: [],
+            };
           if (token === "token-a" && f.holdNextAList) {
             f.holdNextAList = false;
             const previous = structuredClone(f.server[token]);
@@ -315,4 +325,60 @@ test("a slow refresh cannot overwrite the result of a newer access edit", async 
     await page.locator("#root").innerText(),
     /Student roster; Classes and attendance; Contact details/,
   );
+});
+
+const settle = (page) =>
+  page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+const connectionReads = (page) =>
+  page.evaluate(
+    () => window.fixture.requests.filter((request) => request.path === "/mcp/connections").length,
+  );
+
+for (const server of ["off", "error"]) {
+  test(`connector ${server}: the section renders nothing and reports unavailable`, async (t) => {
+    const page = await withPage(t, { server });
+    await page.waitForFunction(() => window.fixture.requests.length > 0);
+    await settle(page);
+    assert.equal(await page.locator("#root").innerHTML(), "");
+    assert.ok((await page.evaluate(() => window.fixture.availability)).every((value) => !value));
+  });
+
+  test(`connector ${server}: the help page shows only the unavailable state`, async (t) => {
+    const page = await withPage(t, { server, view: "gate" });
+    await waitText(page, "Page not available");
+    assert.doesNotMatch(await page.locator("#root").innerText(), /Help content/);
+  });
+}
+
+test("connector on: the section renders and reports available; the help page shows its content", async (t) => {
+  const page = await withPage(t);
+  await waitText(page, "Assistant A");
+  assert.equal(await page.locator("#ai-connections").count(), 1);
+  assert.equal((await page.evaluate(() => window.fixture.availability)).at(-1), true);
+  await page.evaluate(() => window.fixture.mount("gate"));
+  await waitText(page, "Help content");
+  assert.doesNotMatch(await page.locator("#root").innerText(), /Page not available/);
+});
+
+test("preview mode: neither the section nor the help page asks the server or shows the connector", async (t) => {
+  const page = await withPage(t, { preview: true });
+  await settle(page);
+  assert.equal(await page.locator("#root").innerHTML(), "");
+  await page.evaluate(() => window.fixture.mount("gate"));
+  await waitText(page, "Page not available");
+  assert.equal(await connectionReads(page), 0);
+});
+
+test("a token refresh keeps an enabled section in place while the new token loads", async (t) => {
+  const page = await withPage(t);
+  await waitText(page, "Assistant A");
+  await page.evaluate(() => {
+    window.fixture.holdB = true;
+    window.fixture.setToken("token-b");
+  });
+  await page.getByText("Loading connections…", { exact: true }).waitFor();
+  assert.equal(await page.locator("#ai-connections").count(), 1);
+  assert.ok(!(await page.evaluate(() => window.fixture.availability)).slice(1).includes(false));
 });

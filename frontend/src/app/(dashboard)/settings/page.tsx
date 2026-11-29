@@ -83,6 +83,7 @@ function AdminSettingsContent() {
     return () => { mountedRef.current = false; };
   }, []);
   const [clearDataError, setClearDataError] = useState("");
+  const [aiConnectionsAvailable, setAiConnectionsAvailable] = useState(false);
   const [confirmAction, setConfirmAction] = useState<StudioDataConfirmAction>(null);
   const savedTimeoutRef = useRef<number | null>(null);
   const name = hasEditedName ? nameDraft : studioName;
@@ -215,7 +216,6 @@ function AdminSettingsContent() {
             label="Settings section index"
             items={[
               { href: "#studio", label: "Studio", meta: studioName || "Name not set" },
-              { href: "#ai-connections", label: "AI connections", meta: "Read access" },
               {
                 href: "#programs",
                 label: "Programs",
@@ -228,6 +228,9 @@ function AdminSettingsContent() {
                   ? `${staffCount} ${staffCount === 1 ? "person" : "people"}`
                   : "Access ownership",
               },
+              ...(aiConnectionsAvailable
+                ? [{ href: "#ai-connections", label: "AI connections", meta: "Read access" }]
+                : []),
               {
                 href: "#data-controls",
                 label: "Data controls",
@@ -237,7 +240,6 @@ function AdminSettingsContent() {
             ]}
           />
           <div className={styles.sections}>
-            <div id="ai-connections"><AiConnectionsSection /></div>
             <div id="studio" data-settings-owner="studio-admin">
               <HorizonPanel
                 title="Studio"
@@ -292,6 +294,8 @@ function AdminSettingsContent() {
             <div id="staff-roles" data-settings-owner="access-admin">
               <StaffRolesSection />
             </div>
+
+            <AiConnectionsSection onAvailabilityChange={setAiConnectionsAvailable} />
 
             {/* Data section */}
             {canManageStudioData ? (
