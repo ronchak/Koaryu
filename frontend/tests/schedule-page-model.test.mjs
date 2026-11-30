@@ -6,6 +6,7 @@ import {
   clearSessionAttendanceRefresh,
   createAttendanceToggleQueue,
   DEFAULT_SCHEDULE_PAGE_VIEW,
+  describeTodaySchedule,
   formatScheduleDateKey,
   getActiveScheduleStudents,
   getScheduleCanvasRange,
@@ -35,6 +36,22 @@ function deferred() {
 }
 
 describe("schedule page model", () => {
+  it("reports canceled classes separately and never counts their check-ins", () => {
+    const canceled = { status: "canceled", attendance_count: 12 };
+    const running = { status: "in_progress", attendance_count: 3 };
+    const completed = { status: "completed", attendance_count: 4 };
+    assert.equal(describeTodaySchedule([]), "No classes today.");
+    assert.equal(describeTodaySchedule([canceled]), "No classes today. 1 canceled.");
+    assert.equal(
+      describeTodaySchedule([running, canceled]),
+      "1 class today, 3 checked in so far. 1 canceled.",
+    );
+    assert.equal(
+      describeTodaySchedule([running, completed, canceled, canceled]),
+      "2 classes today, 7 checked in so far. 2 canceled.",
+    );
+  });
+
   it("opens on the month view by default", () => {
     assert.equal(DEFAULT_SCHEDULE_PAGE_VIEW, "month");
   });
