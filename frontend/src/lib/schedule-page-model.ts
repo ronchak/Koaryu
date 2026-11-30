@@ -305,6 +305,31 @@ export function getVisibleScheduleRange(currentDate: Date, view: SchedulePageVie
   };
 }
 
+/** Canceled classes stay on the calendar, but are not classes taking place today. */
+export function describeTodaySchedule(
+  sessions: ReadonlyArray<Pick<ClassSession, "status" | "attendance_count">>,
+) {
+  let classCount = 0;
+  let canceledCount = 0;
+  let checkIns = 0;
+  for (const session of sessions) {
+    if (session.status === "canceled") {
+      canceledCount += 1;
+    } else {
+      classCount += 1;
+      checkIns += Math.max(0, session.attendance_count || 0);
+    }
+  }
+
+  const classes =
+    classCount === 0
+      ? "No classes today"
+      : `${classCount} ${classCount === 1 ? "class" : "classes"} today`;
+  const attendance = checkIns > 0 ? `, ${checkIns} checked in so far` : "";
+  const canceled = canceledCount > 0 ? ` ${canceledCount} canceled.` : "";
+  return `${classes}${attendance}.${canceled}`;
+}
+
 export function getVisibleScheduleSummary({
   currentDate,
   view,
