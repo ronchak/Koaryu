@@ -35,10 +35,20 @@ test("demo keeps new follow-ups in due-date order through stage changes and rese
       .getByRole("button", { name: /Leads/ });
     await leadsTab.click();
     await page.getByRole("button", { name: "Add lead", exact: true }).click();
-    await page
-      .getByRole("dialog", { name: "Add lead" })
-      .getByRole("button", { name: "Add lead", exact: true })
-      .click();
+    const form = page.getByRole("dialog", { name: "Add lead" });
+    const firstName = form.getByRole("textbox", { name: "First name" });
+    const lastName = form.getByRole("textbox", { name: "Last name" });
+    const submit = form.getByRole("button", { name: "Add lead", exact: true });
+    await firstName.fill("   ");
+    await lastName.fill("");
+    await submit.click();
+    await expect(form).toBeVisible();
+    assert.equal(await firstName.evaluate((input) => input.validity.valid), false);
+    await expect(page.locator('[data-band="upcoming"] ol > li')).toHaveCount(1);
+
+    await firstName.fill(" Jordan ");
+    await lastName.fill("Rivera");
+    await submit.click();
     const upcoming = page.locator('[data-band="upcoming"] ol > li');
     await expect(upcoming).toHaveCount(2);
     await expect(upcoming.nth(0)).toContainText(/Jordan Rivera[\s\S]*Due Wed/);
