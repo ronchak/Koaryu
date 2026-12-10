@@ -40,7 +40,7 @@ async function expectHealthyPage(page: Page, pageErrors: string[]) {
 }
 
 coreUiTest(
-  "renders selected program colors, month-first schedule, and card-level follow-up cues",
+  "renders selected program colors, month-first schedule, and lead follow-up cues",
   async ({ page }, testInfo) => {
     const pageErrors = collectPageErrors(page);
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -64,13 +64,15 @@ coreUiTest(
     ).toBeVisible();
 
     await page.goto(`${FRONTEND_URL}/leads`);
-    await expect(page.locator('[data-follow-up-state="today"]')).not.toHaveCount(0);
-    await expect(page.locator('[data-follow-up-state^="overdue-"]')).not.toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Follow-up today", exact: true })).toHaveCount(
-      0,
-    );
+    const queue = page.getByLabel("Lead next-action queue");
+    const overdue = queue.locator('[data-age-band="overdue"]');
+    const dueToday = queue.locator('[data-age-band="today"]');
+    await expect(overdue.getByRole("heading", { name: "Overdue", exact: true })).toBeVisible();
+    await expect(overdue.getByRole("listitem").first()).toContainText(/\d+ days? overdue/i);
+    await expect(dueToday.getByRole("heading", { name: "Due today", exact: true })).toBeVisible();
+    await expect(dueToday.getByRole("listitem").first()).toBeVisible();
     await page.screenshot({
-      path: testInfo.outputPath("lead-card-follow-up-cues.png"),
+      path: testInfo.outputPath("lead-queue-follow-up-cues.png"),
       fullPage: true,
     });
 
