@@ -95,20 +95,20 @@ for (const viewport of [
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
-    await page.goto(`${FRONTEND_URL}/features`);
-    await expect(
-      page.getByRole("heading", { name: /operating pieces behind a calmer martial arts studio/i }),
-    ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Explore", exact: true }).first()).toBeVisible();
+    const response = await page.goto(`${FRONTEND_URL}/features`);
+    expect(response?.ok()).toBeTruthy();
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1 })).toBeVisible();
 
-    await page.goto(`${FRONTEND_URL}/explore`);
+    const workflowGuide = main.getByRole("link", {
+      name: "Following an inquiry through enrollment",
+      exact: true,
+    });
+    await expect(workflowGuide).toBeVisible();
+    await workflowGuide.click();
+    await expect(page).toHaveURL(`${FRONTEND_URL}/use-cases/trial-to-enrollment`);
     await expect(
-      page.getByRole("heading", {
-        name: /find the page that matches what you need to understand/i,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Compare features", exact: true }).first(),
+      main.getByRole("heading", { name: "One inquiry from Tuesday to Monday", exact: true }),
     ).toBeVisible();
 
     expectNoPageErrors(pageErrors);
