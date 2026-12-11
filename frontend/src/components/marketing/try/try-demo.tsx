@@ -695,7 +695,15 @@ function LeadForm({
       <div className={s.formPair}>
         <label>
           <span>First name</span>
-          <input name="first" defaultValue={first} autoComplete="off" required maxLength={20} />
+          <input
+            name="first"
+            defaultValue={first}
+            autoComplete="off"
+            required
+            pattern={String.raw`.*\S.*`}
+            title="Enter a first name, not just spaces."
+            maxLength={20}
+          />
         </label>
         <label>
           <span>Last name</span>

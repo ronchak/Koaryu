@@ -9,7 +9,6 @@ import {
   formatClockTime,
   getProgramColor,
   getSessionFill,
-  pluralize,
 } from "@/components/schedule/schedule-display";
 import { Button } from "@/components/ui/button";
 import { DismissibleNotice } from "@/components/ui/dismissible-notice";
@@ -28,6 +27,7 @@ import {
   getScheduleCanvasRange,
   getScheduleWeekDates,
   getVisibleScheduleRange,
+  describeTodaySchedule,
   layoutScheduleTimeItems,
   SCHEDULE_CANVAS_PIXELS_PER_HOUR,
   type SchedulePageView,
@@ -267,11 +267,6 @@ export function SchedulePageSection({
     [templatesByDay, todayDate],
   );
   const todaySessions = useMemo(() => sessionsByDate.get(today) ?? [], [sessionsByDate, today]);
-  const todayCheckIns = todaySessions.reduce(
-    (total, session) =>
-      total + (session.status === "canceled" ? 0 : Math.max(0, session.attendance_count || 0)),
-    0,
-  );
   // The Day view of today already is today's list, and on a phone today's
   // classes open the agendas; elsewhere the bar keeps attendance one tap away.
   const showTodayBar =
@@ -384,13 +379,7 @@ export function SchedulePageSection({
   const dayCanvasMinWidth =
     (phoneSheet ? 44 : WEEK_TIME_COLUMN_WIDTH) + dayLaneCount * SESSION_LANE_MIN_WIDTH;
 
-  const headerDescription = todayKnown
-    ? todaySessions.length === 0
-      ? "No classes today."
-      : `${pluralize(todaySessions.length, "class", "classes")} today${
-          todayCheckIns > 0 ? `, ${todayCheckIns} checked in so far` : ""
-        }.`
-    : undefined;
+  const headerDescription = todayKnown ? describeTodaySchedule(todaySessions) : undefined;
 
   function renderTimeColumn(date: Date, compact: boolean) {
     const key = formatScheduleDateKey(date);

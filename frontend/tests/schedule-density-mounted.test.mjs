@@ -496,6 +496,9 @@ test("canceled attendance shortcut is disabled while active classes and canceled
   try {
     const bar = page.locator("[data-schedule-today-bar]");
     const shortcut = bar.locator('[data-schedule-today-session="Canceled class"]');
+    await expect(
+      page.getByText("1 class today, 3 checked in so far. 1 canceled.", { exact: true }),
+    ).toBeVisible();
     await expect(shortcut).toBeDisabled();
     await expect(shortcut).toContainText("Canceled");
     await expect(shortcut).not.toHaveAttribute("aria-label", /Take attendance/);
@@ -510,6 +513,9 @@ test("canceled attendance shortcut is disabled while active classes and canceled
       .filter({ has: page.locator('[data-canceled="true"]') })
       .click();
     assert.deepEqual(await page.evaluate(() => fixture.opened), ["Active class", "Canceled class"]);
+    await update(page, { sessions: [canceled] });
+    await expect(page.getByText("No classes today. 1 canceled.", { exact: true })).toBeVisible();
+    await expect(shortcut).toBeDisabled();
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
